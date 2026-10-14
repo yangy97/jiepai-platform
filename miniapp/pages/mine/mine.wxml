@@ -11,17 +11,19 @@
       <button class="mine__avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
         <image wx:if="{{user._avatarUrl}}" class="mine__avatar-img" src="{{user._avatarUrl}}" mode="aspectFill"></image>
         <view wx:else class="mine__avatar">{{user._first}}</view>
-        <view class="mine__avatar-change">📷 {{avatarUploading ? '上传中' : '更换'}}</view>
+        <view class="mine__avatar-dot {{avatarUploading ? 'is-busy' : ''}}">{{avatarUploading ? '…' : '✎'}}</view>
       </button>
       <view class="mine__user">
-        <view class="mine__name">
-          {{user.name || '微信用户'}}
+        <view class="mine__name-row">
+          <text class="mine__name">{{user.name || '微信用户'}}</text>
           <text class="mine__role {{user.role === 'worker' ? 'is-worker' : ''}}">
             {{user.role === 'worker' ? '师傅' : user.role === 'admin' ? '运营' : '客户'}}
           </text>
         </view>
-        <view class="mine__phone">{{user.phone}}</view>
+        <view class="mine__phone">手机号 {{user.phone}}</view>
+        <view class="mine__hint">点击头像可更换头像</view>
       </view>
+      <text class="mine__arrow">›</text>
     </block>
     <block wx:else>
       <view class="mine__avatar mine__avatar--empty">👋</view>
@@ -94,68 +96,46 @@
 
   <!-- 功能列表 -->
   <view class="card mine__menu">
-    <!-- 消息中心（🔔 + 未读数字角标，0 不显示） -->
+    <!-- 消息中心（字符徽章 + 未读数字角标，0 不显示） -->
     <view class="mine__menu-item" wx:if="{{logged}}" bindtap="goMessage">
-      <text class="mine__menu-icon">🔔</text>
+      <view class="mine__menu-icon mine__menu-icon--msg">消</view>
       <text class="mine__menu-text">消息中心</text>
       <text class="mine__badge" wx:if="{{unreadCount > 0}}">{{unreadCount > 99 ? '99+' : unreadCount}}</text>
       <text class="mine__menu-arrow">›</text>
     </view>
     <view class="mine__menu-item" wx:if="{{logged && user.role === 'worker'}}" bindtap="goWorkerApply">
-      <text class="mine__menu-icon">🪪</text>
+      <view class="mine__menu-icon mine__menu-icon--cert">证</view>
       <text class="mine__menu-text">师傅入驻 / 认证状态</text>
       <text class="mine__menu-arrow">›</text>
     </view>
     <view class="mine__menu-item" wx:if="{{logged && user.role === 'worker'}}" bindtap="openWalletLogs">
-      <text class="mine__menu-icon">🧾</text>
+      <view class="mine__menu-icon mine__menu-icon--wallet">账</view>
       <text class="mine__menu-text">钱包明细</text>
       <text class="mine__menu-arrow">›</text>
     </view>
     <view class="mine__menu-item" wx:if="{{logged && user.role === 'customer'}}" bindtap="goWorkerApply">
-      <text class="mine__menu-icon">👷</text>
+      <view class="mine__menu-icon mine__menu-icon--join">驻</view>
       <text class="mine__menu-text">成为师傅 · 入驻接单</text>
       <text class="mine__menu-arrow">›</text>
     </view>
     <view class="mine__menu-item" wx:if="{{logged}}" bindtap="switchRoleDemo">
-      <text class="mine__menu-icon">🔁</text>
+      <view class="mine__menu-icon mine__menu-icon--role">换</view>
       <text class="mine__menu-text">切换角色演示</text>
       <text class="mine__menu-arrow">›</text>
     </view>
     <view class="mine__menu-item" bindtap="openAbout">
-      <text class="mine__menu-icon">⚙️</text>
+      <view class="mine__menu-icon mine__menu-icon--set">设</view>
       <text class="mine__menu-text">设置 / 关于</text>
       <text class="mine__menu-arrow">›</text>
     </view>
     <view class="mine__menu-item mine__menu-item--danger" wx:if="{{logged}}" bindtap="doLogout">
-      <text class="mine__menu-icon">🚪</text>
+      <view class="mine__menu-icon mine__menu-icon--exit">退</view>
       <text class="mine__menu-text">退出登录</text>
       <text class="mine__menu-arrow">›</text>
     </view>
   </view>
 
   <view class="mine__footer">接派 · 上门服务接单派单平台 v1.0</view>
-
-  <!-- ===== 弹层：钱包流水 ===== -->
-  <view class="mask" wx:if="{{popup === 'walletLogs'}}" bindtap="closePopup"></view>
-  <view class="sheet" wx:if="{{popup === 'walletLogs'}}" catchtap="stopnoop">
-    <view class="sheet__title">钱包明细（近 10 条）</view>
-    <view class="loading" wx:if="{{logsLoading}}"><view class="loading__spin"></view>加载中…</view>
-    <view class="empty" wx:elif="{{walletLogs.length === 0}}">
-      <text class="empty__icon">🪙</text>
-      <text class="empty__text">暂无流水记录</text>
-    </view>
-    <view class="mine__log" wx:for="{{walletLogs}}" wx:key="id">
-      <view class="mine__log-info">
-        <view class="mine__log-remark">{{item.remark || item._typeText}}</view>
-        <view class="mine__log-time">订单 {{item.order_id || '-'}} · {{item._time}}</view>
-      </view>
-      <view class="mine__log-right">
-        <view class="mine__log-amount {{item._neg ? 'is-neg' : ''}}">{{item._amount}}</view>
-        <view class="mine__log-balance">余额 {{item.balance_after}}</view>
-      </view>
-    </view>
-    <button class="btn btn--plain btn--block" bindtap="closePopup">关闭</button>
-  </view>
 
   <!-- ===== 弹层：关于 ===== -->
   <view class="mask" wx:if="{{popup === 'about'}}" bindtap="closePopup"></view>

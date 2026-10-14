@@ -8,6 +8,7 @@ import * as walletService from '../service/wallet.service';
 import * as payService from '../service/pay.service';
 import * as notificationService from '../service/notification.service';
 import * as restrictService from '../service/restrict.service';
+import * as postService from '../service/post.service';
 
 export default (router: import('express').Router) => {
   // ---------- 概览 ----------
@@ -106,5 +107,14 @@ export default (router: import('express').Router) => {
 
   router.get('/admin/wallet-logs', asyncHandler(async (req, res) => {
     ok(res, await walletService.adminLogs(req.query));
+  }));
+
+  // ---------- 圈子审核（docs/changes/010） ----------
+  router.get('/admin/posts', asyncHandler(async (req, res) => {
+    ok(res, await postService.adminList(req.query));
+  }));
+
+  router.post('/admin/posts/:id/audit', asyncHandler(async (req, res) => {
+    ok(res, await postService.audit(Number(req.params.id), req.body && req.body.action, req.body && req.body.reason));
   }));
 };

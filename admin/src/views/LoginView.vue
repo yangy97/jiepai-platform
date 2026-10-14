@@ -57,9 +57,12 @@ const form = reactive({
 const rules: FormRules = {
   phone: [
     { required: true, message: '请输入手机号', trigger: 'blur' },
-    { pattern: /^1\d{10}$/, message: '手机号格式不正确', trigger: 'blur' },
+    { pattern: /^1\d{10}$/, message: '手机号格式不正确（11 位数字）', trigger: 'blur' },
   ],
-  password: [{ required: true, message: '请输入密码', trigger: 'blur' }],
+  password: [
+    { required: true, message: '请输入密码', trigger: 'blur' },
+    { pattern: /^.{6,32}$/, message: '密码长度 6-32 位', trigger: 'blur' },
+  ],
 }
 
 /** 一键填充演示账号 */

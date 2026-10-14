@@ -214,6 +214,46 @@ LIST=$(curl -s "$BASE/admin/orders?status=aborted&page=1" -H "Authorization: Bea
 check "列表按 aborted 筛选" '"order_no"' "$LIST"
 check "筛选结果为中止单" '筛选用中止单' "$LIST"
 
+# ========== 11. 圈子：发布/审核/点赞/通知（docs/changes/010） ==========
+PT_TAG="phase2-circle-$$"
+P1=$(curl -s -X POST $BASE/posts -H "Authorization: Bearer $CT" -H 'Content-Type: application/json' \
+  -d "{\"content\":\"$PT_TAG 内容A\",\"media_type\":\"image\",\"images\":[\"/uploads/media/t.png\"],\"tags\":[\"家电清洗\"]}")
+check "圈子发布落库 pending" '"status":"pending"' "$P1"
+P1ID=$(echo "$P1" | j "d['data']['post']['id']")
+check "发布时间格式化" '"created_at":"' "$P1"
+FEED=$(curl -s "$BASE/posts" -H "Authorization: Bearer $CT")
+if echo "$FEED" | grep -q "$PT_TAG"; then FAIL=$((FAIL+1)); echo "❌ 圈子feed不含pending"; else PASS=$((PASS+1)); echo "✅ 圈子feed不含pending"; fi
+LK=$(curl -s -X POST $BASE/posts/$P1ID/like -H "Authorization: Bearer $CT")
+check "未过审点赞被拒" '帖子不存在或未通过审核' "$LK"
+ADMP=$(curl -s "$BASE/admin/posts?status=pending" -H "Authorization: Bearer $AT")
+check "admin待审列表含作者电话" '王小美' "$ADMP"
+RJ=$(curl -s -X POST $BASE/admin/posts/$P1ID/audit -H "Authorization: Bearer $AT" -H 'Content-Type: application/json' -d '{"action":"reject"}')
+check "驳回缺原因被拒" '驳回需填写原因' "$RJ"
+RJ2=$(curl -s -X POST $BASE/admin/posts/$P1ID/audit -H "Authorization: Bearer $AT" -H 'Content-Type: application/json' -d '{"action":"reject","reason":"内容不符"}')
+check "驳回成功" '"status":"rejected"' "$RJ2"
+NOTI=$(curl -s "$BASE/notifications?page=1&page_size=5" -H "Authorization: Bearer $CT")
+check "作者收到审核驳回通知" 'post_audit' "$NOTI"
+MINE=$(curl -s "$BASE/posts/mine" -H "Authorization: Bearer $CT")
+check "mine含驳回原因" '内容不符' "$MINE"
+RPT=$(curl -s -X POST $BASE/posts -H "Authorization: Bearer $CT" -H 'Content-Type: application/json' \
+  -d "{\"content\":\"$PT_TAG 内容B\",\"media_type\":\"image\",\"images\":[\"/uploads/media/t.png\"]}")
+P2ID=$(echo "$RPT" | j "d['data']['post']['id']")
+AP=$(curl -s -X POST $BASE/admin/posts/$P2ID/audit -H "Authorization: Bearer $AT" -H 'Content-Type: application/json' -d '{"action":"approve"}')
+check "审核通过" '"status":"approved"' "$AP"
+FEED2=$(curl -s "$BASE/posts" -H "Authorization: Bearer $CT")
+check "feed展示已通过内容" "$PT_TAG 内容B" "$FEED2"
+check "feed含作者与点赞标记" '"liked":' "$FEED2"
+LK2=$(curl -s -X POST $BASE/posts/$P2ID/like -H "Authorization: Bearer $CT")
+check "点赞成功" '"liked":true' "$LK2"
+LK3=$(curl -s -X POST $BASE/posts/$P2ID/like -H "Authorization: Bearer $CT")
+check "重复点赞=取消" '"liked":false' "$LK3"
+DUP=$(curl -s -X POST $BASE/admin/posts/$P2ID/audit -H "Authorization: Bearer $AT" -H 'Content-Type: application/json' -d '{"action":"approve"}')
+check "重复审核被拒409" '"code":409' "$DUP"
+BADUP=$(curl -s -X POST $BASE/upload/media -H "Authorization: Bearer $CT" -F "file=@package.json;type=application/json")
+check "非法mimetype上传被拒" '仅支持' "$BADUP"
+REJL=$(curl -s "$BASE/admin/posts?status=rejected" -H "Authorization: Bearer $AT")
+check "admin按rejected筛选" "$PT_TAG" "$REJL"
+
 echo ""
 echo "================ 阶段二结果：PASS=$PASS FAIL=$FAIL ================"
 [ "$FAIL" -eq 0 ]

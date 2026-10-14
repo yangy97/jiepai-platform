@@ -1,0 +1,71 @@
+<!-- pages/circle/circle.wxml —— 圈子（瀑布流，审核通过内容） -->
+
+<!-- 帖子卡片模板（双列共用） -->
+<template name="postCard">
+  <view class="pcard">
+    <!-- 图片封面（点击预览全部图片） -->
+    <image wx:if="{{!item._isVideo && item._cover}}"
+           class="pcard__cover"
+           src="{{item._cover}}"
+           mode="widthFix"
+           data-item="{{item}}"
+           bindtap="preview"></image>
+    <!-- 视频（内嵌播放） -->
+    <video wx:if="{{item._isVideo}}"
+           class="pcard__video"
+           src="{{item.video}}"
+           controls
+           object-fit="cover"></video>
+    <view class="pcard__body">
+      <view class="pcard__content">{{item.content}}</view>
+      <view class="pcard__tags" wx:if="{{item._tags.length}}">
+        <text class="pcard__tag" wx:for="{{item._tags}}" wx:for-item="tag" wx:key="*this">#{{tag}}</text>
+      </view>
+      <view class="pcard__foot">
+        <view class="pcard__user">
+          <image class="pcard__avatar" src="{{item._authorAvatar}}"></image>
+          <text class="pcard__name">{{item._authorName}}</text>
+        </view>
+        <view class="pcard__like {{item.liked ? 'is-liked' : ''}}" data-id="{{item.id}}" catchtap="like">
+          <text>{{item.liked ? '♥' : '♡'}}</text>
+          <text wx:if="{{item.likes_count > 0}}">{{item.likes_count}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</template>
+
+<view class="page circle">
+
+  <view class="circle__bar">
+    <text class="circle__bar-title">工人圈 · 作业实拍</text>
+    <text class="circle__bar-sub">共 {{total}} 条</text>
+  </view>
+
+  <view class="loading" wx:if="{{loading && list.length === 0}}"><view class="loading__spin"></view>加载中…</view>
+
+  <view class="empty" wx:elif="{{list.length === 0}}">
+    <text class="empty__icon">🌐</text>
+    <text class="empty__text">圈子还没有内容，发第一条吧</text>
+    <button class="btn btn--primary btn--sm empty__btn" bindtap="goPublish">去发布</button>
+  </view>
+
+  <block wx:else>
+    <view class="wf">
+      <view class="wf__col">
+        <template is="postCard" wx:for="{{left}}" wx:key="id" data-item="{{item}}" />
+      </view>
+      <view class="wf__col">
+        <template is="postCard" wx:for="{{right}}" wx:key="id" data-item="{{item}}" />
+      </view>
+    </view>
+    <view class="no-more" wx:if="{{hasMore}}">上拉加载更多</view>
+    <view class="no-more" wx:else>没有更多了</view>
+  </block>
+
+  <!-- 悬浮发布入口 -->
+  <view class="circle__fab" bindtap="goPublish">
+    <text class="circle__fab-icon">＋</text>
+    <text>发布</text>
+  </view>
+</view>

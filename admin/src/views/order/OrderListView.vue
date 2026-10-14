@@ -446,10 +446,29 @@ const createForm = reactive({
   hourly_price: undefined as number | undefined,
 })
 
+/** 通用：不允许纯空格（输入框首尾空格自动 trim） */
+function nonBlankValidator(_rule: unknown, value: unknown, callback: (err?: Error) => void) {
+  if (typeof value === 'string' && !value.trim()) {
+    callback(new Error('不能为空或仅含空格'))
+    return
+  }
+  callback()
+}
+
 const createRules: FormRules = {
   category_id: [{ required: true, message: '请选择服务类目', trigger: 'change' }],
-  title: [{ required: true, message: '请输入订单标题', trigger: 'blur' }],
-  address: [{ required: true, message: '请输入上门地址', trigger: 'blur' }],
+  customer_phone: [
+    // 选填；一旦填写必须是 11 位手机号（pattern 对空值自动跳过）
+    { pattern: /^1\d{10}$/, message: '手机号格式不正确（11 位数字）', trigger: 'blur' },
+  ],
+  title: [
+    { required: true, message: '请输入订单标题', trigger: 'blur' },
+    { validator: nonBlankValidator, trigger: 'blur' },
+  ],
+  address: [
+    { required: true, message: '请输入上门地址', trigger: 'blur' },
+    { validator: nonBlankValidator, trigger: 'blur' },
+  ],
   budget: [{ required: true, message: '请输入预计费用', trigger: 'blur' }],
   // 时薪单必须填写大于 0 的时薪
   hourly_price: [

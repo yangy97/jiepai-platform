@@ -286,3 +286,22 @@ export interface DashboardData {
   status_dist: StatusDistItem[]
   recent: Order[]
 }
+
+/** 圈子帖子（docs/changes/010） */
+export interface Post {
+  id: number
+  user_id: number
+  content: string
+  /** image 图片（≤6 张）/ video 视频（1 个） */
+  media_type: 'image' | 'video'
+  images: string[]
+  video: string
+  location: string
+  tags: string[]
+  /** pending 待审 / approved 已通过 / rejected 已驳回 */
+  status: 'pending' | 'approved' | 'rejected'
+  reject_reason: string
+  likes_count: number
+  author: { id: number; name: string; phone?: string; avatar?: string } | null
+  created_at: string
+}

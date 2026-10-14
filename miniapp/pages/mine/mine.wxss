@@ -50,28 +50,42 @@
   height: 116rpx;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 0 0 4rpx rgba(255, 255, 255, 0.55);
 }
-.mine__avatar-change {
+/* 头像右下角「更换」小圆点（docs/changes/009：原文字 pill 收敛为角标） */
+.mine__avatar-dot {
   position: absolute;
-  left: 50%;
-  bottom: 2rpx;
-  transform: translateX(-50%);
-  background: rgba(31, 36, 48, 0.72);
-  color: #ffffff;
-  font-size: 18rpx;
-  line-height: 1.4;
-  padding: 2rpx 12rpx;
-  border-radius: 16rpx;
-  white-space: nowrap;
+  right: -4rpx;
+  bottom: 0;
+  width: 36rpx;
+  height: 36rpx;
+  line-height: 34rpx;
+  text-align: center;
+  background: #ffffff;
+  color: #ff6a3d;
+  font-size: 20rpx;
+  font-weight: 700;
+  border-radius: 50%;
+  box-shadow: 0 4rpx 10rpx rgba(31, 36, 48, 0.18);
+}
+.mine__avatar-dot.is-busy {
+  color: #8a90a0;
 }
 .mine__user {
   flex: 1;
+  min-width: 0;
+}
+.mine__name-row {
+  display: flex;
+  align-items: center;
 }
 .mine__name {
   font-size: 36rpx;
   font-weight: 800;
-  display: flex;
-  align-items: center;
+  max-width: 340rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .mine__role {
   margin-left: 16rpx;
@@ -80,6 +94,7 @@
   font-size: 22rpx;
   font-weight: 600;
   padding: 4rpx 18rpx;
+  flex-shrink: 0;
 }
 .mine__role.is-worker {
   background: #1f2430;
@@ -88,7 +103,12 @@
 .mine__phone {
   font-size: 25rpx;
   opacity: 0.92;
-  margin-top: 8rpx;
+  margin-top: 10rpx;
+}
+.mine__hint {
+  font-size: 21rpx;
+  opacity: 0.7;
+  margin-top: 6rpx;
 }
 .mine__arrow {
   font-size: 48rpx;
@@ -210,10 +230,25 @@
 .mine__menu-item:last-child {
   border-bottom: none;
 }
+/* 菜单图标：彩色字符徽章（docs/changes/009：替代 emoji，杜绝方块渲染） */
 .mine__menu-icon {
-  font-size: 34rpx;
+  width: 56rpx;
+  height: 56rpx;
+  line-height: 56rpx;
+  text-align: center;
+  border-radius: 16rpx;
+  font-size: 26rpx;
+  font-weight: 700;
   margin-right: 20rpx;
+  flex-shrink: 0;
 }
+.mine__menu-icon--msg { background: #fff1eb; color: #ff6a3d; }
+.mine__menu-icon--cert { background: #eef3ff; color: #3b6ef5; }
+.mine__menu-icon--wallet { background: #fff7e0; color: #f59e0b; }
+.mine__menu-icon--join { background: #eefbf3; color: #12b76a; }
+.mine__menu-icon--role { background: #f4f0ff; color: #7c5cf0; }
+.mine__menu-icon--set { background: #f1f2f4; color: #5b6172; }
+.mine__menu-icon--exit { background: #feeeee; color: #e5484d; }
 .mine__menu-text {
   flex: 1;
   font-size: 28rpx;
@@ -245,42 +280,6 @@
   color: #b6bbc6;
   font-size: 22rpx;
   padding: 40rpx 0 20rpx;
-}
-
-/* 流水 */
-.mine__log {
-  display: flex;
-  align-items: center;
-  padding: 20rpx 0;
-  border-bottom: 2rpx solid #f1f2f4;
-}
-.mine__log-info {
-  flex: 1;
-}
-.mine__log-remark {
-  font-size: 27rpx;
-  color: #1f2430;
-}
-.mine__log-time {
-  font-size: 22rpx;
-  color: #b6bbc6;
-  margin-top: 4rpx;
-}
-.mine__log-right {
-  text-align: right;
-}
-.mine__log-amount {
-  font-size: 30rpx;
-  font-weight: 700;
-  color: #12a05c;
-}
-.mine__log-amount.is-neg {
-  color: #e5484d;
-}
-.mine__log-balance {
-  font-size: 22rpx;
-  color: #8a90a0;
-  margin-top: 4rpx;
 }
 
 /* 关于 */

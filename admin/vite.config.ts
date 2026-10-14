@@ -19,6 +19,11 @@ export default defineConfig({
         target: 'http://127.0.0.1:7010',
         changeOrigin: true,
       },
+      // 圈子媒体静态文件（/uploads/media/...，docs/changes/010）
+      '/uploads': {
+        target: 'http://127.0.0.1:7010',
+        changeOrigin: true,
+      },
     },
   },
   build: {

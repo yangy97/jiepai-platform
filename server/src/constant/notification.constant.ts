@@ -26,6 +26,8 @@ export const NOTIFICATION_TYPE = {
   abort: 'abort',
   /** 订单取消（通知双方） */
   cancel: 'cancel',
+  /** 圈子内容审核结果（通过/驳回，通知作者） */
+  post_audit: 'post_audit',
 } as const;
 
 /**
@@ -54,4 +56,5 @@ export const NOTIFY_TYPE_TEXT: Record<string, string> = {
   restrict: '账号受限',
   abort: '订单中途结束',
   cancel: '订单取消',
+  post_audit: '圈子内容审核',
 };

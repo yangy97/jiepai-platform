@@ -1,0 +1,95 @@
+<!-- pages/circle-publish/circle-publish.wxml —— 发布作业案例（进管理端审核） -->
+<view class="page cp">
+
+  <!-- 文案 -->
+  <view class="card cp__content">
+    <textarea class="cp__textarea"
+              placeholder="分享你的作业现场、经验技巧…（审核通过后展示）"
+              placeholder-class="cp__ph"
+              maxlength="{{500}}"
+              value="{{content}}"
+              bindinput="onContent"
+              auto-height></textarea>
+    <view class="cp__count">{{contentLen}}/500</view>
+  </view>
+
+  <!-- 图片 / 视频（互斥） -->
+  <view class="card cp__media">
+    <view class="cp__media-head">
+      <text class="cp__label">图片 / 视频</text>
+      <text class="cp__media-hint">图片最多 6 张，或视频 1 个（二选一）</text>
+    </view>
+
+    <!-- 已选图片 -->
+    <view class="cp__grid" wx:if="{{images.length}}">
+      <view class="cp__thumb" wx:for="{{images}}" wx:key="*this">
+        <image class="cp__thumb-img" src="{{item}}" mode="aspectFill"></image>
+        <view class="cp__thumb-del" data-index="{{index}}" bindtap="removeImage">✕</view>
+      </view>
+    </view>
+
+    <!-- 已选视频 -->
+    <view class="cp__video-wrap" wx:if="{{video}}">
+      <video class="cp__video" src="{{video}}" controls object-fit="cover"></video>
+      <view class="cp__thumb-del cp__video-del" bindtap="removeVideo">✕</view>
+    </view>
+
+    <!-- 添加入口 -->
+    <view class="cp__add-row" wx:if="{{!video}}">
+      <view class="cp__add" bindtap="chooseImage">
+        <text class="cp__add-icon">＋</text>
+        <text class="cp__add-text">图片（{{images.length}}/6）</text>
+      </view>
+      <view class="cp__add" bindtap="chooseVideo">
+        <text class="cp__add-icon">▶</text>
+        <text class="cp__add-text">视频（1）</text>
+      </view>
+    </view>
+    <view class="cp__add-row" wx:else>
+      <view class="cp__add" bindtap="chooseVideo">
+        <text class="cp__add-icon">▶</text>
+        <text class="cp__add-text">更换视频</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 地点 -->
+  <view class="card cp__row" bindtap="chooseLocation">
+    <text class="cp__label">作业地点</text>
+    <view class="cp__row-right">
+      <text class="{{location ? 'cp__value' : 'cp__placeholder'}}">{{location || '点击选择地点'}}</text>
+      <text class="cp__arrow">›</text>
+    </view>
+  </view>
+
+  <!-- 标签 -->
+  <view class="card cp__tags">
+    <text class="cp__label">标签（最多 8 个）</text>
+    <view class="cp__tag-wrap">
+      <text class="cp__tag {{tags.indexOf(item) >= 0 ? 'is-on' : ''}}"
+            wx:for="{{presetTags}}"
+            wx:key="*this"
+            data-tag="{{item}}"
+            bindtap="toggleTag">#{{item}}</text>
+    </view>
+    <view class="cp__custom">
+      <input class="cp__custom-input"
+             placeholder="自定义标签，回车添加"
+             placeholder-class="cp__ph"
+             maxlength="{{10}}"
+             value="{{customTag}}"
+             bindinput="onCustomTag"
+             bindconfirm="addCustomTag" />
+      <view class="cp__custom-btn" bindtap="addCustomTag">添加</view>
+    </view>
+    <view class="cp__tag-wrap" wx:if="{{tags.length}}">
+      <text class="cp__tag is-on" wx:for="{{tags}}" wx:key="*this" data-tag="{{item}}" bindtap="toggleTag">#{{item}} ✕</text>
+    </view>
+  </view>
+
+  <!-- 提交 -->
+  <button class="btn btn--primary btn--block cp__submit"
+          bindtap="submit"
+          disabled="{{uploading}}">{{uploading ? '发布中…' : '提交审核并发布'}}</button>
+  <view class="cp__tip">内容提交后需运营审核，通过后将在圈子展示</view>
+</view>

@@ -12,6 +12,7 @@ import userController from './controller/user.controller';
 import adminController from './controller/admin.controller';
 import * as payController from './controller/pay.controller';
 import notificationController from './controller/notification.controller';
+import postController from './controller/post.controller';
 
 export default function createRouter(): Router {
   const router = express.Router();
@@ -52,6 +53,7 @@ export default function createRouter(): Router {
   userRouter.use(authRequired);
   userController(userRouter);
   notificationController(userRouter);
+  postController(userRouter);
   router.use(userRouter);
 
   // 5. 管理端：必须 admin

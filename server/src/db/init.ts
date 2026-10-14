@@ -178,6 +178,38 @@ async function main() {
   `);
   console.log('[init] notifications 表就绪');
 
+  // 圈子（社交媒体）帖子表 + 点赞表（docs/changes/010）
+  await conn.query(`
+    CREATE TABLE IF NOT EXISTS posts (
+      id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+      user_id INT UNSIGNED NOT NULL,
+      content VARCHAR(500) NOT NULL DEFAULT '' COMMENT '文案',
+      media_type VARCHAR(8) NOT NULL DEFAULT 'image' COMMENT 'image 图片（≤6 张）/ video 视频（1 个），二者互斥',
+      images TEXT NULL COMMENT 'JSON 数组 URL，media_type=image 时使用',
+      video VARCHAR(255) NOT NULL DEFAULT '' COMMENT '视频 URL，media_type=video 时使用',
+      location VARCHAR(100) NOT NULL DEFAULT '' COMMENT '作业地点',
+      tags VARCHAR(200) NOT NULL DEFAULT '' COMMENT '标签，逗号分隔',
+      status VARCHAR(12) NOT NULL DEFAULT 'pending' COMMENT 'pending 待审 / approved 已通过 / rejected 已驳回',
+      reject_reason VARCHAR(255) NOT NULL DEFAULT '' COMMENT '驳回原因',
+      audit_at DATETIME NULL COMMENT '审核时间',
+      likes_count INT UNSIGNED NOT NULL DEFAULT 0 COMMENT '点赞数',
+      created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      KEY idx_status (status, created_at),
+      KEY idx_user (user_id, status)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+  `);
+  await conn.query(`
+    CREATE TABLE IF NOT EXISTS post_likes (
+      id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+      post_id INT UNSIGNED NOT NULL,
+      user_id INT UNSIGNED NOT NULL,
+      created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE KEY uk_post_user (post_id, user_id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+  `);
+  console.log('[init] posts / post_likes 表就绪');
+
   const [tables] = await conn.query<RowDataPacket[]>('SHOW TABLES');
   console.log('[init] 当前表：', tables.map((row) => Object.values(row)[0]).join(', '));
   await conn.end();

@@ -1,13 +1,17 @@
 {
   "pages": [
     "pages/index/index",
+    "pages/hall/hall",
+    "pages/circle/circle",
+    "pages/circle-publish/circle-publish",
     "pages/order-list/order-list",
     "pages/mine/mine",
     "pages/login/login",
     "pages/order-create/order-create",
     "pages/order-detail/order-detail",
     "pages/worker-apply/worker-apply",
-    "pages/message/message"
+    "pages/message/message",
+    "pages/wallet-logs/wallet-logs"
   ],
   "window": {
     "navigationBarTitleText": "接派·上门服务",
@@ -24,15 +28,27 @@
     "list": [
       {
         "pagePath": "pages/index/index",
-        "text": "首页"
+        "text": "首页",
+        "iconPath": "assets/icons/tab-home-normal.png",
+        "selectedIconPath": "assets/icons/tab-home-active.png"
+      },
+      {
+        "pagePath": "pages/circle/circle",
+        "text": "圈子",
+        "iconPath": "assets/icons/tab-circle-normal.png",
+        "selectedIconPath": "assets/icons/tab-circle-active.png"
       },
       {
         "pagePath": "pages/order-list/order-list",
-        "text": "订单"
+        "text": "订单",
+        "iconPath": "assets/icons/tab-order-normal.png",
+        "selectedIconPath": "assets/icons/tab-order-active.png"
       },
       {
         "pagePath": "pages/mine/mine",
-        "text": "我的"
+        "text": "我的",
+        "iconPath": "assets/icons/tab-mine-normal.png",
+        "selectedIconPath": "assets/icons/tab-mine-active.png"
       }
     ]
   },

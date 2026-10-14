@@ -186,10 +186,25 @@ const form = reactive({
   description: '',
 })
 
+/** 通用：不允许纯空格 */
+function nonBlankValidator(_rule: unknown, value: unknown, callback: (err?: Error) => void) {
+  if (typeof value === 'string' && !value.trim()) {
+    callback(new Error('不能为空或仅含空格'))
+    return
+  }
+  callback()
+}
+
 const rules: FormRules = {
-  name: [{ required: true, message: '请输入类目名称', trigger: 'blur' }],
+  name: [
+    { required: true, message: '请输入类目名称', trigger: 'blur' },
+    { validator: nonBlankValidator, trigger: 'blur' },
+  ],
   icon: [{ required: true, message: '请选择图标', trigger: 'change' }],
-  unit: [{ required: true, message: '请输入计价单位', trigger: 'blur' }],
+  unit: [
+    { required: true, message: '请输入计价单位', trigger: 'blur' },
+    { validator: nonBlankValidator, trigger: 'blur' },
+  ],
 }
 
 function resetForm() {

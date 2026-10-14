@@ -2,13 +2,13 @@
  * pages/mine/mine.js
  * 职责：我的（tabBar）。
  *  - 未登录：点击去登录
- *  - 师傅：GET /api/wallet（余额/收入/提现）+ GET /api/worker/stats + 入驻入口 + 钱包流水弹层 GET /api/wallet/logs
+ *  - 师傅：GET /api/wallet（余额/收入/提现）+ GET /api/worker/stats + 入驻入口；流水明细独立页面 pages/wallet-logs（docs/changes/009）
  *  - 客户：我的发布统计（GET /api/orders/mine?role=customer&page_size=1 的 total）
  *  - 头像：open-type="chooseAvatar" 选头像 → POST /api/user/avatar 上传 → setUser 刷新
  *  - 退出登录 / 关于弹层 / 角色说明
  */
 const { get, isLogin, logout, setUser, uploadAvatar } = require('../../utils/request');
-const { money, walletTypeText, formatTime } = require('../../utils/format');
+const { money } = require('../../utils/format');
 const { isAccepted } = require('../../utils/subscribe');
 const { BASE_URL } = require('../../config');
 
@@ -30,9 +30,7 @@ Page({
     guideVisible: false,  // 订阅消息授权引导横幅（docs/changes/008，授权成功后隐藏）
 
     // 弹层
-    popup: '',            // walletLogs | about | role
-    logsLoading: false,
-    walletLogs: [],
+    popup: '',            // about | role
 
     avatarUploading: false // 头像上传中
   },
@@ -178,27 +176,15 @@ Page({
     });
   },
 
-  /* —— 弹层 —— */
+  /* —— 流水明细：独立页面（docs/changes/009：原弹窗页面化，支持下拉刷新/触底加载） —— */
   openWalletLogs() {
     if (!isLogin()) {
       wx.navigateTo({ url: '/pages/login/login' });
       return;
     }
-    this.setData({ popup: 'walletLogs', logsLoading: true, walletLogs: [] });
-    get('/api/wallet/logs', { page: 1, page_size: 10 })
-      .then((d) => {
-        const list = ((d && d.list) || []).map((l) =>
-          Object.assign({}, l, {
-            _typeText: walletTypeText(l.type),
-            _amount: (Number(l.amount) > 0 ? '+' : '') + money(l.amount),
-            _neg: Number(l.amount) < 0,
-            _time: formatTime(l.created_at)
-          })
-        );
-        this.setData({ logsLoading: false, walletLogs: list });
-      })
-      .catch(() => this.setData({ logsLoading: false }));
+    wx.navigateTo({ url: '/pages/wallet-logs/wallet-logs' });
   },
+  /* —— 弹层 —— */
   openAbout() {
     this.setData({ popup: 'about' });
   },

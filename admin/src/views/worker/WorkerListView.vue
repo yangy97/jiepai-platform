@@ -242,6 +242,11 @@ function openAudit(row: Worker) {
 }
 
 async function submitAudit() {
+  // 驳回必须填写原因（正则/必填拦截，docs/changes/009）
+  if (auditForm.status === 'rejected' && !(auditForm.remark || '').trim()) {
+    ElMessage.warning('驳回需填写原因')
+    return
+  }
   auditing.value = true
   try {
     await auditWorker(auditForm.workerId, auditForm.status, auditForm.remark || undefined)

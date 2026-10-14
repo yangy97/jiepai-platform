@@ -80,28 +80,6 @@
 }
 
 /* 师傅双 tab */
-.index__htabs {
-  display: flex;
-  margin: 4rpx 24rpx 8rpx;
-  background: #ffffff;
-  border-radius: 16rpx;
-  padding: 8rpx;
-}
-.index__htab {
-  flex: 1;
-  text-align: center;
-  height: 74rpx;
-  line-height: 74rpx;
-  font-size: 28rpx;
-  color: #8a90a0;
-  border-radius: 12rpx;
-}
-.index__htab.is-active {
-  background: #ff6a3d;
-  color: #ffffff;
-  font-weight: 700;
-}
-
 /* 区块 */
 .index__section {
   margin-top: 8rpx;
@@ -173,72 +151,6 @@
   color: #8a90a0;
   font-size: 26rpx;
   margin-top: 20rpx;
-}
-
-/* 接单大厅 */
-.index__hall-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12rpx 32rpx 8rpx;
-}
-.index__hall-total {
-  font-size: 24rpx;
-  color: #8a90a0;
-}
-.index__hall-card {
-  background: #ffffff;
-  border-radius: 16rpx;
-  margin: 0 24rpx 20rpx;
-  padding: 24rpx;
-}
-.index__hall-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 12rpx;
-}
-.index__hall-cat {
-  font-size: 25rpx;
-  color: #8a90a0;
-}
-.index__hall-status {
-  display: inline-flex;
-  align-items: center;
-  height: 42rpx;
-  padding: 0 16rpx;
-  border-radius: 21rpx;
-  font-size: 23rpx;
-  font-weight: 600;
-}
-.index__hall-title {
-  font-size: 31rpx;
-  font-weight: 700;
-  margin-bottom: 10rpx;
-}
-.index__hall-meta {
-  font-size: 25rpx;
-  color: #5b6172;
-  margin-bottom: 6rpx;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.index__hall-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 16rpx;
-  padding-top: 16rpx;
-  border-top: 2rpx solid #f1f2f4;
-}
-.index__hall-price {
-  font-size: 36rpx;
-  font-weight: 800;
-  color: #ff6a3d;
-}
-.index__hall-grab {
-  min-width: 180rpx;
 }
 
 /* 未登录提示 */

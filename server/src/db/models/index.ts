@@ -24,6 +24,8 @@ import { OrderLog, initOrderLogModel } from './order-log.model';
 import { Wallet, initWalletModel } from './wallet.model';
 import { WalletLog, initWalletLogModel } from './wallet-log.model';
 import { Notification, initNotificationModel } from './notification.model';
+import { Post, initPostModel } from './post.model';
+import { PostLike, initPostLikeModel } from './post-like.model';
 
 /** 进程本地时区偏移（分钟，东八区为 +480）→ '+HH:MM'，对齐 mysql2 'local' 写入语义 */
 function localTimezone(): string {
@@ -63,6 +65,8 @@ initOrderLogModel(sequelize);
 initWalletModel(sequelize);
 initWalletLogModel(sequelize);
 initNotificationModel(sequelize);
+initPostModel(sequelize);
+initPostLikeModel(sequelize);
 
 /* ----------------------------- 关联（仅查询用，不建约束不改表） -----------------------------
  * 注意 workers.user_id → users.id：钱包/流水按「师傅档案的 user_id」反查师傅行，
@@ -87,11 +91,13 @@ Worker.belongsTo(User, { foreignKey: 'user_id', as: 'user' });
 User.hasMany(Order, { foreignKey: 'customer_id', as: 'customer_orders' });
 /* 管理端订单流水（adminDetail：wallet_logs JOIN workers 过滤出师傅钱包流水） */
 WalletLog.belongsTo(Worker, { foreignKey: 'user_id', targetKey: 'user_id', as: 'l_worker' });
+/* 圈子（docs/changes/010）：帖子作者 */
+Post.belongsTo(User, { foreignKey: 'user_id', as: 'p_user' });
 
 export { Op };
 /** SQL 片段（literal/fn/col：FIELD 排序、GROUP BY 聚合等模型难以表达的取数） */
 export { literal, fn, col } from 'sequelize';
-export { User, Worker, ServiceCategory, Order, OrderLog, Wallet, WalletLog, Notification };
+export { User, Worker, ServiceCategory, Order, OrderLog, Wallet, WalletLog, Notification, Post, PostLike };
 export type { UserAttributes, UserCreationAttributes } from './user.model';
 export type { WorkerAttributes, WorkerCreationAttributes } from './worker.model';
 export type { ServiceCategoryAttributes, ServiceCategoryCreationAttributes } from './service-category.model';

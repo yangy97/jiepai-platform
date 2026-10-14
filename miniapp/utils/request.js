@@ -157,6 +157,53 @@ function uploadAvatar(filePath) {
   });
 }
 
+/**
+ * 上传圈子媒体（图片 ≤5MB / 视频 ≤50MB，docs/API.md posts）
+ * @param {string} filePath 临时文件路径（wx.chooseImage / wx.chooseVideo 返回）
+ * @returns {Promise<object>} resolve { url, type: 'image'|'video' }
+ */
+function uploadMedia(filePath) {
+  return new Promise((resolve, reject) => {
+    const token = getToken();
+    if (!token) {
+      handleUnauthorized();
+      reject(new Error('未登录'));
+      return;
+    }
+    wx.uploadFile({
+      url: BASE_URL + '/api/upload/media',
+      filePath,
+      name: 'file',
+      header: { Authorization: 'Bearer ' + token },
+      success(res) {
+        let body = {};
+        try {
+          body = typeof res.data === 'string' ? JSON.parse(res.data) : (res.data || {});
+        } catch (e) {
+          body = {};
+        }
+        const code = typeof body.code === 'undefined' ? -1 : body.code;
+        if (code === 0) {
+          resolve(body.data || null);
+          return;
+        }
+        const msg = body.message || '上传失败';
+        wx.showToast({ title: String(msg).slice(0, 20), icon: 'none', duration: 2000 });
+        if (code === 401) {
+          handleUnauthorized();
+        }
+        const err = new Error(msg);
+        err.code = code;
+        reject(err);
+      },
+      fail(err) {
+        wx.showToast({ title: '网络异常，请稍后再试', icon: 'none' });
+        reject(new Error(err && err.errMsg ? err.errMsg : 'network error'));
+      }
+    });
+  });
+}
+
 function get(url, data, opts) {
   return request(url, 'GET', data, opts);
 }
@@ -177,6 +224,7 @@ module.exports = {
   put,
   del,
   uploadAvatar,
+  uploadMedia,
   setToken,
   getToken,
   clearToken,

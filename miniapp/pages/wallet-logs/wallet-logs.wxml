@@ -1,0 +1,26 @@
+<!-- pages/wallet-logs/wallet-logs.wxml —— 钱包流水明细（下拉刷新 / 触底加载） -->
+<view class="page wl">
+
+  <view class="loading" wx:if="{{loading && list.length === 0}}"><view class="loading__spin"></view>加载中…</view>
+
+  <view class="empty" wx:elif="{{list.length === 0}}">
+    <text class="empty__icon">🪙</text>
+    <text class="empty__text">暂无流水记录</text>
+  </view>
+
+  <block wx:else>
+    <view class="card wl__item" wx:for="{{list}}" wx:key="id" data-order="{{item.order_id}}" bindtap="onTapItem">
+      <view class="wl__info">
+        <view class="wl__remark">{{item.remark || item._typeText}}</view>
+        <view class="wl__meta">订单 {{item.order_id || '-'}} · {{item._time}}</view>
+      </view>
+      <view class="wl__right">
+        <view class="wl__amount {{item._neg ? 'is-neg' : ''}}">{{item._amount}}</view>
+        <view class="wl__balance">余额 {{item.balance_after}}</view>
+      </view>
+    </view>
+
+    <view class="no-more" wx:if="{{hasMore}}">上拉加载更多</view>
+    <view class="no-more" wx:else>没有更多了（共 {{total}} 条）</view>
+  </block>
+</view>

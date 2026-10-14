@@ -247,6 +247,18 @@ Authorization: Bearer <token>
 | GET | `/api/wallet` | worker | → `{ balance, income, withdrawn }` |
 | GET | `/api/wallet/logs` | 需登录 | → 分页流水 `{ id, order_id, type, amount, balance_after, remark, created_at }` |
 
+### 4.1 圈子（社交媒体，发布进管理端审核）
+
+| 方法 | 路径 | 鉴权 | 说明 |
+|---|---|---|---|
+| POST | `/api/upload/media` | 需登录 | multipart（字段名 `file`，`wx.uploadFile`）→ `{ url, type: "image"\|"video" }`。图片 `png/jpg/gif/webp` ≤5MB；视频 `mp4/mov` ≤50MB；mimetype 非法 400 |
+| POST | `/api/posts` | 需登录 | `{ content(1-500字), media_type: "image"\|"video", images?: string[](≤6, image 时), video?: string(video 时), location?, tags?: string[](≤8) }` → 落库 `status=pending`，`{ post, audit }` |
+| GET | `/api/posts` | 需登录 | 圈子分页（仅 `approved`）：`Post[]` 含 `author{id,name,avatar}` 与当前用户 `liked` 标记 |
+| GET | `/api/posts/mine` | 需登录 | 我的发布（全状态，含 `status/reject_reason`，供作者查看审核结果） |
+| POST | `/api/posts/:id/like` | 需登录 | 点赞/取消（幂等切换）→ `{ liked, likes_count }`；仅 `approved` 可赞 |
+
+`Post`：`{ id, user_id, content, media_type, images[], video, location, tags[], status, reject_reason, likes_count, author, created_at }`。媒体 URL 为 `/uploads/media/xxx`（静态托管）。
+
 ### 5. 管理端 `/api/admin/*`（全部需 `role=admin`）
 
 | 方法 | 路径 | 说明 |
@@ -271,6 +283,8 @@ Authorization: Bearer <token>
 | GET | `/api/admin/notifications` | 全站通知分页（运营查看用，可选） |
 | POST | `/api/admin/workers/:id/unrestrict` | 手动解除接单限制（恢复 `restricted=0`） |
 | POST | `/api/admin/customers/:id/unrestrict` | 手动解除下单限制 |
+| GET | `/api/admin/posts` | 圈子分页 `?status=pending\|approved\|rejected=&keyword=&page=`（含作者姓名/手机号） |
+| POST | `/api/admin/posts/:id/audit` | `{ action: "approve"\|"reject", reason? }`；仅 `pending` 可审（重复审 409）；驳回必填原因；结果站内通知作者（`type=post_audit`） |
 
 `Notification`：`{ id, order_id, type, title, content, is_read, created_at }`，`type` 见 `DESIGN-phase2.md` §3.2 事件表。
 
