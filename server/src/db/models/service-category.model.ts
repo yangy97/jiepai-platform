@@ -17,12 +17,14 @@ export interface ServiceCategoryAttributes {
   sort: number;
   /** 1 上架 0 下架 */
   status: number;
+  /** 大类聚合：home 家政 / drone 无人机作业（docs/changes/012） */
+  group: string;
   created_at: string;
 }
 
 export type ServiceCategoryCreationAttributes = Optional<
   ServiceCategoryAttributes,
-  'id' | 'icon' | 'min_price' | 'unit' | 'description' | 'sort' | 'status' | 'created_at'
+  'id' | 'icon' | 'min_price' | 'unit' | 'description' | 'sort' | 'status' | 'group' | 'created_at'
 >;
 
 export class ServiceCategory
@@ -37,6 +39,7 @@ export class ServiceCategory
   declare description: string;
   declare sort: number;
   declare status: number;
+  declare group: string;
   declare created_at: string;
 }
 
@@ -52,6 +55,8 @@ export function initServiceCategoryModel(sequelize: Sequelize): void {
       description: { type: DataTypes.STRING(255), allowNull: false, defaultValue: '' },
       sort: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
       status: { type: DataTypes.TINYINT, allowNull: false, defaultValue: 1 },
+      // group 为 SQL 保留字 → 列名映射 cat_group（Sequelize 自动反引号，这里保险起见显式映射）
+      group: { type: DataTypes.STRING(16), allowNull: false, defaultValue: 'home', field: 'cat_group' },
       created_at: { type: DataTypes.DATE, allowNull: false },
     },
     {

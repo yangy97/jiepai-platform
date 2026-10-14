@@ -26,6 +26,9 @@ import { WalletLog, initWalletLogModel } from './wallet-log.model';
 import { Notification, initNotificationModel } from './notification.model';
 import { Post, initPostModel } from './post.model';
 import { PostLike, initPostLikeModel } from './post-like.model';
+import { PlatformRule, initPlatformRuleModel } from './platform-rule.model';
+import { WorkerDevice, initWorkerDeviceModel } from './worker-device.model';
+import { WorkerCredential, initWorkerCredentialModel } from './worker-credential.model';
 
 /** 进程本地时区偏移（分钟，东八区为 +480）→ '+HH:MM'，对齐 mysql2 'local' 写入语义 */
 function localTimezone(): string {
@@ -67,6 +70,9 @@ initWalletLogModel(sequelize);
 initNotificationModel(sequelize);
 initPostModel(sequelize);
 initPostLikeModel(sequelize);
+initPlatformRuleModel(sequelize);
+initWorkerDeviceModel(sequelize);
+initWorkerCredentialModel(sequelize);
 
 /* ----------------------------- 关联（仅查询用，不建约束不改表） -----------------------------
  * 注意 workers.user_id → users.id：钱包/流水按「师傅档案的 user_id」反查师傅行，
@@ -97,7 +103,7 @@ Post.belongsTo(User, { foreignKey: 'user_id', as: 'p_user' });
 export { Op };
 /** SQL 片段（literal/fn/col：FIELD 排序、GROUP BY 聚合等模型难以表达的取数） */
 export { literal, fn, col } from 'sequelize';
-export { User, Worker, ServiceCategory, Order, OrderLog, Wallet, WalletLog, Notification, Post, PostLike };
+export { User, Worker, ServiceCategory, Order, OrderLog, Wallet, WalletLog, Notification, Post, PostLike, PlatformRule, WorkerDevice, WorkerCredential };
 export type { UserAttributes, UserCreationAttributes } from './user.model';
 export type { WorkerAttributes, WorkerCreationAttributes } from './worker.model';
 export type { ServiceCategoryAttributes, ServiceCategoryCreationAttributes } from './service-category.model';

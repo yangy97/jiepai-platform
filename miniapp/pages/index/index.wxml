@@ -1,60 +1,118 @@
-<!-- pages/index/index.wxml —— 首页（发单视角） -->
+<!-- pages/index/index.wxml —— 首页（55飞手式发单/接单页内切换，docs/changes/011） -->
 <view class="page index">
 
-  <!-- 顶部发单/接单切换（docs/changes/010）：发单=本页；接单=接单大厅页 -->
-  <view class="mode-toggle">
-    <view class="mode-toggle__seg is-active">发单</view>
-    <view class="mode-toggle__seg" bindtap="goHall">接单</view>
+  <!-- 左上圆形切换钮（状态栏下方，点击后首页视图跟着变化） -->
+  <view class="mode-round {{mode === 'take' ? 'is-take' : ''}}" bindtap="switchMode">
+    <text class="mode-round__icon">{{mode === 'send' ? '🚀' : '📥'}}</text>
+    <text class="mode-round__text">{{mode === 'send' ? '发单' : '接单'}}</text>
+    <text class="mode-round__hint">点击切{{mode === 'send' ? '接' : '发'}}</text>
   </view>
 
-  <!-- 搜索框（占位） -->
-  <view class="index__search">
-    <text class="index__search-icon">🔍</text>
-    <input class="index__search-input" placeholder="搜索家电清洗 / 保洁 / 维修…" placeholder-class="ph" disabled bindtap="noop" />
-    <view class="index__search-btn" bindtap="noop">搜索</view>
-  </view>
+  <!-- ================= 发单视图 ================= -->
+  <block wx:if="{{mode === 'send'}}">
 
-  <!-- 渐变 banner -->
-  <view class="index__banner">
-    <view class="index__banner-title">专业师傅上门 · 快速接单</view>
-    <view class="index__banner-desc">明码标价 · 平台担保 · 售后无忧</view>
-    <view class="index__banner-notice">📢 {{notice}}</view>
-    <view class="index__banner-deco index__banner-deco--1">🧹</view>
-    <view class="index__banner-deco index__banner-deco--2">🔧</view>
-  </view>
-
-  <!-- 加载中 -->
-  <view class="loading" wx:if="{{loading}}"><view class="loading__spin"></view>加载中…</view>
-
-  <!-- 服务类目 -->
-  <view class="index__section" wx:else>
-    <view class="index__section-head">
-      <text class="index__section-title">服务类目</text>
-      <text class="index__section-sub">8 项专业服务</text>
+    <!-- 搜索框（占位） -->
+    <view class="index__search">
+      <text class="index__search-icon">🔍</text>
+      <input class="index__search-input" placeholder="搜索家电清洗 / 保洁 / 无人机…" placeholder-class="ph" disabled bindtap="noop" />
+      <view class="index__search-btn" bindtap="noop">搜索</view>
     </view>
-    <view class="index__grid">
-      <view class="index__grid-item" wx:for="{{categories}}" wx:key="id" data-id="{{item.id}}" bindtap="goCategory">
-        <view class="index__grid-icon">{{item.icon}}</view>
-        <view class="index__grid-name">{{item.name}}</view>
-        <view class="index__grid-price">¥{{item.min_price_text}} {{item.unit}}</view>
+
+    <!-- 渐变 banner -->
+    <view class="index__banner">
+      <view class="index__banner-title">专业师傅上门 · 快速接单</view>
+      <view class="index__banner-desc">明码标价 · 平台担保 · 售后无忧</view>
+      <view class="index__banner-notice">📢 {{notice}}</view>
+      <view class="index__banner-deco index__banner-deco--1">🧹</view>
+      <view class="index__banner-deco index__banner-deco--2">🔧</view>
+    </view>
+
+    <!-- 加载中 -->
+    <view class="loading" wx:if="{{loading}}"><view class="loading__spin"></view>加载中…</view>
+
+    <!-- 服务类目（大类分组：家政服务 / 无人机作业，docs/changes/012） -->
+    <view class="index__section" wx:else>
+      <view class="index__section-head">
+        <text class="index__section-title">服务类目</text>
+        <view class="index__group-tabs">
+          <view class="index__group-tab {{catGroup === 'home' ? 'is-active' : ''}}" data-group="home" bindtap="switchGroup">家政服务</view>
+          <view class="index__group-tab {{catGroup === 'drone' ? 'is-active' : ''}}" data-group="drone" bindtap="switchGroup">无人机作业</view>
+        </view>
       </view>
-      <!-- 自定义特殊格子：进入下单页并默认选中自定义 -->
-      <view class="index__grid-item" bindtap="goCustom">
-        <view class="index__grid-icon">📋</view>
-        <view class="index__grid-name">自定义</view>
-        <view class="index__grid-price">按需发布</view>
+      <view class="index__grid">
+        <view class="index__grid-item" wx:for="{{shownCategories}}" wx:key="id" data-id="{{item.id}}" bindtap="goCategory">
+          <view class="index__grid-icon">{{item.icon}}</view>
+          <view class="index__grid-name">{{item.name}}</view>
+          <view class="index__grid-price">¥{{item.min_price_text}} {{item.unit}}</view>
+        </view>
+        <!-- 自定义特殊格子：进入下单页并默认选中自定义 -->
+        <view class="index__grid-item" wx:if="{{catGroup === 'home'}}" bindtap="goCustom">
+          <view class="index__grid-icon">📋</view>
+          <view class="index__grid-name">自定义</view>
+          <view class="index__grid-price">按需发布</view>
+        </view>
       </view>
     </view>
-  </view>
 
-  <!-- 发布需求 -->
-  <view class="index__cta">
-    <button class="btn btn--primary btn--block index__cta-btn" bindtap="goCreate">🚀 发布需求 · 5 分钟匹配师傅</button>
-    <view class="index__cta-sub" bindtap="goOrders">查看我的订单 ›</view>
-  </view>
+    <!-- 发布需求 -->
+    <view class="index__cta">
+      <button class="btn btn--primary btn--block index__cta-btn" bindtap="goCreate">🚀 发布需求 · 5 分钟匹配师傅</button>
+      <view class="index__cta-sub" bindtap="goOrders">查看我的订单 ›</view>
+    </view>
+  </block>
 
-  <!-- 未登录提示 -->
-  <view class="index__login-tip" wx:if="{{!logged}}" bindtap="goLogin">
+  <!-- ================= 接单视图（原大厅并回，docs/changes/011） ================= -->
+  <block wx:else>
+
+    <!-- 未开启订阅消息 → 常驻通知卡片（关闭后下次进入仍显示，docs/changes/011） -->
+    <subscribe-guide wx:if="{{notifyCard}}" mode="card" bind:done="onGuideDone" />
+
+    <view class="hall__head">
+      <text class="hall__title">📢 待接订单</text>
+      <text class="hall__total">共 {{total}} 单</text>
+    </view>
+
+    <view class="loading" wx:if="{{hallLoading && list.length === 0}}"><view class="loading__spin"></view>加载中…</view>
+
+    <view class="empty" wx:elif="{{list.length === 0}}">
+      <text class="empty__icon">🌱</text>
+      <text class="empty__text">暂时没有可抢的订单</text>
+      <button class="btn btn--ghost btn--sm empty__btn" bindtap="reload">刷新看看</button>
+    </view>
+
+    <block wx:else>
+      <view class="hall__card" wx:for="{{list}}" wx:key="id">
+        <view class="hall__top" data-id="{{item.id}}" bindtap="goDetail">
+          <text class="hall__cat">{{item.category_icon}} {{item.category_name}}</text>
+          <text class="hall__status {{item._statusCls}}">{{item._statusText}}</text>
+        </view>
+        <view class="hall__title-card" data-id="{{item.id}}" bindtap="goDetail">{{item.title}}</view>
+        <view class="hall__meta" data-id="{{item.id}}" bindtap="goDetail">📍 {{item.address}}</view>
+        <view class="hall__meta" wx:if="{{item.expect_at}}" data-id="{{item.id}}" bindtap="goDetail">⏰ 期望 {{item.expect_at}}</view>
+        <view class="hall__foot">
+          <view class="hall__price">¥{{item._price}}</view>
+          <button class="btn btn--primary btn--sm hall__grab"
+                  data-id="{{item.id}}"
+                  catchtap="grab"
+                  disabled="{{grabbingId === item.id}}">
+            {{grabbingId === item.id ? '抢单中…' : '立即抢单'}}
+          </button>
+        </view>
+      </view>
+
+      <view class="no-more" wx:if="{{hasMore}}">上拉加载更多</view>
+      <view class="no-more" wx:else>没有更多了</view>
+    </block>
+
+    <!-- 未登录提示 -->
+    <view class="hall__login-tip" wx:if="{{!logged}}" bindtap="goLogin">
+      <text>👋 登录后可抢单赚钱</text>
+      <text class="hall__login-link">去登录 ›</text>
+    </view>
+  </block>
+
+  <!-- 未登录提示（发单视图） -->
+  <view class="index__login-tip" wx:if="{{mode === 'send' && !logged}}" bindtap="goLogin">
     <text>👋 登录后可发布需求 / 接单赚钱</text>
     <text class="index__login-link">去登录 ›</text>
   </view>

@@ -220,3 +220,11 @@
   color: #ff6a3d;
   font-size: 28rpx;
 }
+
+/* 注册密码复杂度提示（docs/changes/014） */
+.login__tip {
+  margin: -6rpx 0 0;
+  font-size: 23rpx;
+  color: #8a90a0;
+  line-height: 1.5;
+}

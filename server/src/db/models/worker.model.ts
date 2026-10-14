@@ -12,6 +12,8 @@ export interface WorkerAttributes {
   region: string;
   /** 可接类目 id，逗号分隔 */
   skills: string;
+  /** 需求偏好：关注类目 id，逗号分隔（docs/changes/015） */
+  pref_categories: string;
   years: number;
   bio: string;
   /** 评分 DECIMAL(3,1) */
@@ -35,6 +37,7 @@ export type WorkerCreationAttributes = Optional<
   | 'id_card'
   | 'region'
   | 'skills'
+  | 'pref_categories'
   | 'years'
   | 'bio'
   | 'rating'
@@ -57,6 +60,7 @@ export class Worker extends Model<WorkerAttributes, WorkerCreationAttributes> im
   declare id_card: string;
   declare region: string;
   declare skills: string;
+  declare pref_categories: string;
   declare years: number;
   declare bio: string;
   declare rating: string | number;
@@ -82,6 +86,7 @@ export function initWorkerModel(sequelize: Sequelize): void {
       id_card: { type: DataTypes.STRING(30), allowNull: false, defaultValue: '' },
       region: { type: DataTypes.STRING(100), allowNull: false, defaultValue: '' },
       skills: { type: DataTypes.STRING(255), allowNull: false, defaultValue: '' },
+      pref_categories: { type: DataTypes.STRING(200), allowNull: false, defaultValue: '' },
       years: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
       bio: { type: DataTypes.STRING(255), allowNull: false, defaultValue: '' },
       rating: { type: DataTypes.DECIMAL(3, 1), allowNull: false, defaultValue: 5.0 },

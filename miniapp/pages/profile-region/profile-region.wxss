@@ -1,0 +1,115 @@
+/* pages/profile-region —— 作业地区（图9） */
+.prg__summary {
+  margin: 20rpx 24rpx 0;
+  padding: 24rpx 26rpx;
+  background: #ffffff;
+  border-radius: 16rpx;
+}
+
+.prg__summary-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.prg__count {
+  font-size: 29rpx;
+  font-weight: 700;
+}
+
+.prg__clear {
+  font-size: 24rpx;
+  color: #f04a3a;
+  padding: 4rpx 18rpx;
+  background: #ffefee;
+  border-radius: 999rpx;
+}
+
+.prg__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-top: 16rpx;
+}
+
+.prg__chip {
+  padding: 8rpx 20rpx;
+  font-size: 24rpx;
+  color: #ff5a2b;
+  background: #fff0e9;
+  border-radius: 999rpx;
+}
+
+.prg__tip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 16rpx 24rpx 0;
+  padding: 20rpx 26rpx;
+  background: #f8f9fb;
+  border-radius: 14rpx;
+  font-size: 25rpx;
+  color: #5b6172;
+}
+
+.prg__tip-btn {
+  color: #ff6a3d;
+  font-weight: 600;
+}
+
+.prg__prov {
+  background: #ffffff;
+  border-radius: 16rpx;
+  margin: 16rpx 24rpx 0;
+  overflow: hidden;
+}
+
+.prg__prov-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 26rpx;
+  font-size: 29rpx;
+  font-weight: 600;
+}
+
+.prg__prov-head.is-open {
+  color: #ff6a3d;
+}
+
+.prg__prov-arrow {
+  font-size: 32rpx;
+  color: #b7bcc9;
+  transform: rotate(0deg);
+  transition: transform 0.15s;
+}
+
+.prg__prov-head.is-open .prg__prov-arrow {
+  transform: rotate(90deg);
+  color: #ff6a3d;
+}
+
+.prg__cities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+  padding: 0 26rpx 26rpx;
+}
+
+.prg__city {
+  padding: 12rpx 28rpx;
+  font-size: 25rpx;
+  color: #5b6172;
+  background: #f1f2f4;
+  border-radius: 999rpx;
+}
+
+.prg__city.is-on {
+  color: #fff;
+  background: #ff6a3d;
+  font-weight: 600;
+}
+
+.prg__foot {
+  margin: 32rpx 24rpx 48rpx;
+}

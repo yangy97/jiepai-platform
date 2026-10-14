@@ -40,6 +40,8 @@ export interface Category {
   sort: number
   /** 1 上架 0 下架 */
   status: number
+  /** 大类聚合：home 家政 / drone 无人机作业（docs/changes/012） */
+  group: string
 }
 
 /** 订单状态枚举（阶段二新增 aborted 中途结束） */
@@ -201,6 +203,8 @@ export interface Worker {
   restricted?: number
   restricted_reason?: string
   restricted_until?: string | null
+  /** 账号实名状态（docs/changes/015，联表带出） */
+  real_name_status?: 'none' | 'pending' | 'approved' | 'rejected'
   created_at?: string
 }
 
@@ -224,6 +228,10 @@ export interface Customer {
   restricted?: number
   restricted_reason?: string
   restricted_until?: string | null
+  // ---------- 实名认证（docs/changes/015） ----------
+  real_name?: string
+  real_name_status?: 'none' | 'pending' | 'approved' | 'rejected'
+  real_name_reason?: string
 }
 
 /** 站内通知（阶段二：GET /api/notifications） */
@@ -304,4 +312,22 @@ export interface Post {
   likes_count: number
   author: { id: number; name: string; phone?: string; avatar?: string } | null
   created_at: string
+}
+
+/** 平台规则（docs/changes/013） */
+export interface PlatformRule {
+  id: number
+  /** general 总则 / publish 发单 / accept 接单 / reward 赏罚 */
+  category: 'general' | 'publish' | 'accept' | 'reward'
+  category_text: string
+  title: string
+  content: string
+  /** 默认规则（全表唯一兜底） */
+  is_default: boolean
+  status: 'pending' | 'approved' | 'rejected'
+  reject_reason: string
+  created_by: number
+  audit_at: string | null
+  created_at: string
+  updated_at: string
 }

@@ -13,6 +13,14 @@ export interface UserAttributes {
   password: string;
   name: string;
   avatar: string;
+  /** 实名姓名 / 身份证号 / 状态 none|pending|approved|rejected / 驳回原因（docs/changes/015） */
+  real_name: string;
+  id_card: string;
+  real_name_status: string;
+  real_name_reason: string;
+  /** 服务主页档案：服务介绍 / 能力标签（逗号分隔） */
+  bio: string;
+  tags: string;
   role: UserRole;
   /** 1 正常 0 停用 */
   status: number;
@@ -29,7 +37,7 @@ export interface UserAttributes {
 
 export type UserCreationAttributes = Optional<
   UserAttributes,
-  'id' | 'status' | 'name' | 'avatar' | 'openid' | 'rating' | 'restricted' | 'restricted_reason' | 'restricted_until' | 'created_at' | 'updated_at'
+  'id' | 'status' | 'name' | 'avatar' | 'real_name' | 'id_card' | 'real_name_status' | 'real_name_reason' | 'bio' | 'tags' | 'openid' | 'rating' | 'restricted' | 'restricted_reason' | 'restricted_until' | 'created_at' | 'updated_at'
 >;
 
 export class User extends Model<UserAttributes, UserCreationAttributes> implements UserAttributes {
@@ -38,6 +46,12 @@ export class User extends Model<UserAttributes, UserCreationAttributes> implemen
   declare password: string;
   declare name: string;
   declare avatar: string;
+  declare real_name: string;
+  declare id_card: string;
+  declare real_name_status: string;
+  declare real_name_reason: string;
+  declare bio: string;
+  declare tags: string;
   declare role: UserRole;
   declare status: number;
   declare openid: string;
@@ -58,6 +72,12 @@ export function initUserModel(sequelize: Sequelize): void {
       password: { type: DataTypes.STRING(100), allowNull: false },
       name: { type: DataTypes.STRING(50), allowNull: false, defaultValue: '' },
       avatar: { type: DataTypes.STRING(255), allowNull: false, defaultValue: '' },
+      real_name: { type: DataTypes.STRING(50), allowNull: false, defaultValue: '' },
+      id_card: { type: DataTypes.STRING(20), allowNull: false, defaultValue: '' },
+      real_name_status: { type: DataTypes.STRING(12), allowNull: false, defaultValue: 'none' },
+      real_name_reason: { type: DataTypes.STRING(255), allowNull: false, defaultValue: '' },
+      bio: { type: DataTypes.STRING(300), allowNull: false, defaultValue: '' },
+      tags: { type: DataTypes.STRING(200), allowNull: false, defaultValue: '' },
       role: { type: DataTypes.ENUM('admin', 'customer', 'worker'), allowNull: false, defaultValue: 'customer' },
       status: { type: DataTypes.TINYINT, allowNull: false, defaultValue: 1 },
       openid: { type: DataTypes.STRING(64), allowNull: false, defaultValue: '' },

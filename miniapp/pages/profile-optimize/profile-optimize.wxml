@@ -1,0 +1,32 @@
+<!-- pages/profile-optimize/profile-optimize.wxml —— 评分优化（图6，docs/changes/015） -->
+<view class="page po">
+
+  <view class="loading" wx:if="{{loading}}"><view class="loading__spin"></view>加载中…</view>
+
+  <block wx:else>
+    <!-- 评分环 -->
+    <view class="po__hero">
+      <view class="po__ring">
+        <text class="po__score">{{score}}</text>
+        <text class="po__unit">/ 10 分</text>
+      </view>
+      <view class="po__hero-title">完善服务主页，获得更多派单机会</view>
+      <view class="po__hero-desc">评分仅代表档案完整度，资料越全越容易被需求方选中</view>
+    </view>
+
+    <!-- 修改建议列表（图6：头像/姓名/标签/介绍/设备/偏好/范围/资质） -->
+    <view class="po__sec-title" wx:if="{{tips.length}}">还可以优化 {{tips.length}} 项</view>
+    <view class="po__empty card" wx:if="{{!tips.length}}">
+      <text class="po__empty-icon">🎉</text>
+      <text class="po__empty-text">服务主页已全部完善，太棒了！</text>
+    </view>
+
+    <view class="po__tip card" wx:for="{{tips}}" wx:key="key">
+      <view class="po__tip-main">
+        <view class="po__tip-dot"></view>
+        <text class="po__tip-text">{{item.text}}</text>
+      </view>
+      <view class="po__tip-btn" data-target="{{item.target}}" bindtap="goTarget">去完善 ›</view>
+    </view>
+  </block>
+</view>

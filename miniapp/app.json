@@ -1,66 +1,73 @@
 {
-  "pages": [
-    "pages/index/index",
-    "pages/hall/hall",
-    "pages/circle/circle",
-    "pages/circle-publish/circle-publish",
-    "pages/order-list/order-list",
-    "pages/mine/mine",
-    "pages/login/login",
-    "pages/order-create/order-create",
-    "pages/order-detail/order-detail",
-    "pages/worker-apply/worker-apply",
-    "pages/message/message",
-    "pages/wallet-logs/wallet-logs"
-  ],
-  "window": {
-    "navigationBarTitleText": "接派·上门服务",
-    "navigationBarBackgroundColor": "#ff6a3d",
-    "navigationBarTextStyle": "white",
-    "backgroundColor": "#f5f6f8",
-    "backgroundTextStyle": "dark"
-  },
-  "tabBar": {
-    "color": "#8a90a0",
-    "selectedColor": "#ff6a3d",
-    "backgroundColor": "#ffffff",
-    "borderStyle": "black",
-    "list": [
-      {
-        "pagePath": "pages/index/index",
-        "text": "首页",
-        "iconPath": "assets/icons/tab-home-normal.png",
-        "selectedIconPath": "assets/icons/tab-home-active.png"
-      },
-      {
-        "pagePath": "pages/circle/circle",
-        "text": "圈子",
-        "iconPath": "assets/icons/tab-circle-normal.png",
-        "selectedIconPath": "assets/icons/tab-circle-active.png"
-      },
-      {
-        "pagePath": "pages/order-list/order-list",
-        "text": "订单",
-        "iconPath": "assets/icons/tab-order-normal.png",
-        "selectedIconPath": "assets/icons/tab-order-active.png"
-      },
-      {
-        "pagePath": "pages/mine/mine",
-        "text": "我的",
-        "iconPath": "assets/icons/tab-mine-normal.png",
-        "selectedIconPath": "assets/icons/tab-mine-active.png"
-      }
-    ]
-  },
-  "style": "v2",
-  "sitemapLocation": "sitemap.json",
-  "lazyCodeLoading": "requiredComponents",
-  "permission": {
-    "scope.userLocation": {
-      "desc": "用于选择上门服务地址"
-    }
-  },
-  "requiredPrivateInfos": [
-    "chooseLocation"
+ "pages": [
+  "pages/index/index",
+  "pages/circle/circle",
+  "pages/circle-publish/circle-publish",
+  "pages/order-list/order-list",
+  "pages/mine/mine",
+  "pages/login/login",
+  "pages/order-create/order-create",
+  "pages/order-detail/order-detail",
+  "pages/worker-apply/worker-apply",
+  "pages/message/message",
+  "pages/wallet-logs/wallet-logs",
+  "pages/profile/profile",
+  "pages/profile-optimize/profile-optimize",
+  "pages/profile-devices/profile-devices",
+  "pages/profile-credentials/profile-credentials",
+  "pages/profile-region/profile-region",
+  "pages/profile-prefs/profile-prefs",
+  "pages/real-name/real-name",
+  "pages/rules/rules"
+ ],
+ "window": {
+  "navigationBarTitleText": "接派·上门服务",
+  "navigationBarBackgroundColor": "#ff6a3d",
+  "navigationBarTextStyle": "white",
+  "backgroundColor": "#f5f6f8",
+  "backgroundTextStyle": "dark"
+ },
+ "tabBar": {
+  "color": "#8a90a0",
+  "selectedColor": "#ff6a3d",
+  "backgroundColor": "#ffffff",
+  "borderStyle": "black",
+  "list": [
+   {
+    "pagePath": "pages/index/index",
+    "text": "首页",
+    "iconPath": "assets/icons/tab-home-normal.png",
+    "selectedIconPath": "assets/icons/tab-home-active.png"
+   },
+   {
+    "pagePath": "pages/circle/circle",
+    "text": "圈子",
+    "iconPath": "assets/icons/tab-circle-normal.png",
+    "selectedIconPath": "assets/icons/tab-circle-active.png"
+   },
+   {
+    "pagePath": "pages/order-list/order-list",
+    "text": "订单",
+    "iconPath": "assets/icons/tab-order-normal.png",
+    "selectedIconPath": "assets/icons/tab-order-active.png"
+   },
+   {
+    "pagePath": "pages/mine/mine",
+    "text": "我的",
+    "iconPath": "assets/icons/tab-mine-normal.png",
+    "selectedIconPath": "assets/icons/tab-mine-active.png"
+   }
   ]
+ },
+ "style": "v2",
+ "sitemapLocation": "sitemap.json",
+ "lazyCodeLoading": "requiredComponents",
+ "permission": {
+  "scope.userLocation": {
+   "desc": "用于选择上门服务地址"
+  }
+ },
+ "requiredPrivateInfos": [
+  "chooseLocation"
+ ]
 }

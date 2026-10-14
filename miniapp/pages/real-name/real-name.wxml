@@ -1,0 +1,60 @@
+<!-- pages/real-name/real-name.wxml —— 实名认证（docs/changes/015） -->
+<view class="page rn">
+
+  <view class="loading" wx:if="{{loading}}"><view class="loading__spin"></view>加载中…</view>
+
+  <!-- ===== 未实名：提交表单 ===== -->
+  <block wx:elif="{{status === 'none'}}">
+    <view class="rn__hero">
+      <view class="rn__hero-icon">🪪</view>
+      <view class="rn__hero-title">实名认证</view>
+      <view class="rn__hero-desc">实名后展示「已实名」徽章，提升需求方信任，接单更顺利</view>
+    </view>
+
+    <view class="card rn__form">
+      <view class="form-item">
+        <view class="form-item__label form-item__label--req">真实姓名</view>
+        <view class="form-item__control">
+          <input class="form-item__input" placeholder="与身份证一致" placeholder-class="ph"
+                 value="{{formName}}" bindinput="onName" maxlength="15" />
+        </view>
+      </view>
+      <view class="form-item">
+        <view class="form-item__label form-item__label--req">身份证号</view>
+        <view class="form-item__control">
+          <input class="form-item__input" placeholder="18 位身份证号码" placeholder-class="ph"
+                 value="{{formIdCard}}" bindinput="onIdCard" maxlength="18" />
+        </view>
+      </view>
+      <view class="form-tip">信息仅用于实名核验，平台将严格保密（演示环境不接公安库）</view>
+    </view>
+
+    <button class="btn btn--primary btn--block rn__submit" bindtap="submit" disabled="{{submitting}}">
+      {{submitting ? '提交中…' : '提交实名认证'}}
+    </button>
+  </block>
+
+  <!-- ===== 审核中 ===== -->
+  <view class="card rn__state" wx:elif="{{status === 'pending'}}">
+    <view class="rn__state-icon">⏳</view>
+    <view class="rn__state-title">实名审核中</view>
+    <view class="rn__state-desc">「{{realName}}」的实名信息已提交，管理员审核通过后徽章将变为「已实名」</view>
+  </view>
+
+  <!-- ===== 已实名 ===== -->
+  <view class="card rn__state" wx:elif="{{status === 'approved'}}">
+    <view class="rn__state-icon rn__state-icon--ok">✅</view>
+    <view class="rn__state-title">已实名</view>
+    <view class="rn__state-desc">{{realName}} · 信息已通过平台核验</view>
+  </view>
+
+  <!-- ===== 驳回：可重新提交 ===== -->
+  <block wx:else>
+    <view class="card rn__state">
+      <view class="rn__state-icon rn__state-icon--bad">❌</view>
+      <view class="rn__state-title">实名未通过</view>
+      <view class="rn__state-desc">{{reason || '信息有误，请核对后重新提交'}}</view>
+    </view>
+    <button class="btn btn--primary btn--block rn__submit" bindtap="reSubmit">重新提交</button>
+  </block>
+</view>

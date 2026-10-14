@@ -1,0 +1,34 @@
+<!-- pages/rules/rules.wxml —— 平台规则中心（docs/changes/013） -->
+<view class="page rules">
+
+  <!-- 分类 tab -->
+  <view class="rules__tabs">
+    <view class="rules__tab {{cat === item.key ? 'is-active' : ''}}"
+          wx:for="{{cats}}" wx:key="key"
+          data-key="{{item.key}}" bindtap="switchCat">{{item.name}}</view>
+  </view>
+
+  <view class="loading" wx:if="{{loading}}"><view class="loading__spin"></view>加载中…</view>
+
+  <view class="empty" wx:elif="{{rules.length === 0}}">
+    <text class="empty__icon">📜</text>
+    <text class="empty__text">该分类暂无生效规则</text>
+  </view>
+
+  <block wx:else>
+    <view class="rules__card" wx:for="{{rules}}" wx:key="id">
+      <view class="rules__head" data-id="{{item.id}}" bindtap="toggle">
+        <view class="rules__head-main">
+          <text class="rules__badge" wx:if="{{item.is_default}}">默认</text>
+          <text class="rules__cat">{{item.category_text}}</text>
+          <text class="rules__title">{{item.title}}</text>
+        </view>
+        <text class="rules__arrow {{expanded[item.id] ? 'is-open' : ''}}">›</text>
+      </view>
+      <view class="rules__content" wx:if="{{expanded[item.id]}}">{{item.content}}</view>
+      <view class="rules__time" wx:if="{{expanded[item.id]}}">更新于 {{item.updated_at}}</view>
+    </view>
+  </block>
+
+  <view class="rules__foot">规则由平台发布并经管理员审核后生效</view>
+</view>

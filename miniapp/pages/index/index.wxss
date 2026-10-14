@@ -169,3 +169,148 @@
   color: #ff6a3d;
   font-weight: 600;
 }
+
+/* —— 左上圆形发单/接单切换钮（55飞手式，docs/changes/011） —— */
+.mode-round {
+  position: fixed;
+  top: calc(var(--status-bar-height) + 16rpx);
+  left: 24rpx;
+  z-index: 30;
+  width: 116rpx;
+  height: 116rpx;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ff8a5c, #ff5a2b);
+  box-shadow: 0 10rpx 24rpx rgba(255, 90, 43, 0.35);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+}
+
+.mode-round.is-take {
+  background: linear-gradient(135deg, #3d8bff, #2563eb);
+  box-shadow: 0 10rpx 24rpx rgba(37, 99, 235, 0.35);
+}
+
+.mode-round__icon { font-size: 30rpx; line-height: 1; }
+.mode-round__text { font-size: 27rpx; font-weight: 700; margin-top: 4rpx; line-height: 1.1; }
+.mode-round__hint { font-size: 17rpx; opacity: 0.85; margin-top: 2rpx; line-height: 1.1; }
+
+/* —— 类目大类分组 tab（docs/changes/012） —— */
+.index__group-tabs {
+  display: flex;
+  gap: 12rpx;
+}
+
+.index__group-tab {
+  padding: 8rpx 22rpx;
+  font-size: 24rpx;
+  color: #5b6172;
+  background: #f1f2f4;
+  border-radius: 999rpx;
+}
+
+.index__group-tab.is-active {
+  color: #fff;
+  background: #ff6a3d;
+  font-weight: 600;
+}
+
+/* —— 接单视图（原 pages/hall 样式并入，docs/changes/011） —— */
+.hall__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8rpx 32rpx;
+}
+
+.hall__title {
+  font-size: 30rpx;
+  font-weight: 700;
+}
+
+.hall__total {
+  font-size: 24rpx;
+  color: #8a90a0;
+}
+
+.hall__card {
+  background: #ffffff;
+  border-radius: 16rpx;
+  margin: 0 24rpx 20rpx;
+  padding: 24rpx;
+}
+
+.hall__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12rpx;
+}
+
+.hall__cat {
+  font-size: 25rpx;
+  color: #8a90a0;
+}
+
+.hall__status {
+  display: inline-flex;
+  align-items: center;
+  height: 42rpx;
+  padding: 0 16rpx;
+  border-radius: 21rpx;
+  font-size: 23rpx;
+  font-weight: 600;
+}
+
+.hall__title-card {
+  font-size: 31rpx;
+  font-weight: 700;
+  margin-bottom: 10rpx;
+}
+
+.hall__meta {
+  font-size: 25rpx;
+  color: #5b6172;
+  margin-bottom: 6rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hall__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16rpx;
+  padding-top: 16rpx;
+  border-top: 2rpx solid #f1f2f4;
+}
+
+.hall__price {
+  font-size: 36rpx;
+  font-weight: 800;
+  color: #ff6a3d;
+}
+
+.hall__grab {
+  min-width: 180rpx;
+}
+
+.hall__login-tip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 8rpx 24rpx 0;
+  padding: 24rpx 28rpx;
+  background: #ffffff;
+  border-radius: 16rpx;
+  font-size: 26rpx;
+  color: #5b6172;
+}
+
+.hall__login-link {
+  color: #ff6a3d;
+  font-weight: 600;
+}

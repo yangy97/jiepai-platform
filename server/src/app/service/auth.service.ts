@@ -68,7 +68,14 @@ export async function register({ phone, code, password, name, role }: {
   if (!phone || !password || !name) throw badRequest('手机号、密码、昵称必填');
   if (code !== DEMO_SMS_CODE) throw badRequest('验证码错误');
   if (!['customer', 'worker'].includes(role as string)) throw badRequest('角色不合法');
-  if (String(password).length < 6) throw badRequest('密码至少 6 位');
+  // 密码复杂度（docs/changes/014）：≥8 位，且字母/数字/符号三类齐全
+  const pwd = String(password);
+  const pwdProblems: string[] = [];
+  if (pwd.length < 8) pwdProblems.push('至少 8 位');
+  if (!/[A-Za-z]/.test(pwd)) pwdProblems.push('含字母');
+  if (!/\d/.test(pwd)) pwdProblems.push('含数字');
+  if (!/[^A-Za-z0-9]/.test(pwd)) pwdProblems.push('含符号');
+  if (pwdProblems.length) throw badRequest(`密码复杂度不足：需${pwdProblems.join('、')}`);
 
   const exists = await User.findOne({ where: { phone }, attributes: ['id'] });
   if (exists) throw conflict('该手机号已注册');

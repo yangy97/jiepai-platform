@@ -105,6 +105,8 @@ export interface CategoryRow {
   description: string;
   sort: number;
   status: number;
+  /** 大类聚合：home 家政 / drone 无人机作业（docs/changes/012） */
+  group: string;
   created_at: string;
 }
 

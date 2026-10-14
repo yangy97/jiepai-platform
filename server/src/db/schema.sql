@@ -33,6 +33,7 @@ CREATE TABLE IF NOT EXISTS `service_categories` (
   `description` VARCHAR(255) NOT NULL DEFAULT '',
   `sort`        INT          NOT NULL DEFAULT 0 COMMENT '排序，越大越靠前',
   `status`      TINYINT      NOT NULL DEFAULT 1 COMMENT '1 上架 0 下架',
+  `cat_group`   VARCHAR(16)  NOT NULL DEFAULT 'home' COMMENT '大类聚合 home 家政 / drone 无人机作业（docs/changes/012）',
   `created_at`  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   KEY `idx_sort` (`sort`)

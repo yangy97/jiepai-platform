@@ -26,6 +26,14 @@
         <ElTableColumn label="手机号" width="130">
           <template #default="{ row }">{{ row.phone || '—' }}</template>
         </ElTableColumn>
+        <ElTableColumn label="实名" width="92" align="center">
+          <template #default="{ row }">
+            <ElTag v-if="row.real_name_status === 'approved'" type="success" size="small" effect="light">已实名</ElTag>
+            <ElTag v-else-if="row.real_name_status === 'pending'" type="warning" size="small" effect="light">待审核</ElTag>
+            <ElTag v-else-if="row.real_name_status === 'rejected'" type="danger" size="small" effect="light">已驳回</ElTag>
+            <span v-else class="sub-text">未实名</span>
+          </template>
+        </ElTableColumn>
         <ElTableColumn prop="region" label="服务区域" min-width="120" show-overflow-tooltip>
           <template #default="{ row }">{{ row.region || '—' }}</template>
         </ElTableColumn>
@@ -64,7 +72,7 @@
         <ElTableColumn label="入驻时间" width="160">
           <template #default="{ row }">{{ formatTime(row.created_at) }}</template>
         </ElTableColumn>
-        <ElTableColumn label="操作" width="250" fixed="right">
+        <ElTableColumn label="操作" width="320" fixed="right">
           <template #default="{ row }">
             <ElButton link type="primary" size="small" @click="openDetail(row as Worker)">详情</ElButton>
             <ElButton
@@ -75,6 +83,24 @@
               @click="openAudit(row as Worker)"
             >
               审核
+            </ElButton>
+            <ElButton
+              v-if="row.real_name_status === 'pending'"
+              link
+              type="success"
+              size="small"
+              @click="doApproveRealName(row as Worker)"
+            >
+              实名通过
+            </ElButton>
+            <ElButton
+              v-if="row.real_name_status === 'pending'"
+              link
+              type="danger"
+              size="small"
+              @click="doRejectRealName(row as Worker)"
+            >
+              实名驳回
             </ElButton>
             <ElButton
               v-if="row.status === 'approved' || row.status === 'pending'"
@@ -167,6 +193,7 @@ import {
 } from 'element-plus'
 import { onMounted, reactive, ref } from 'vue'
 import { fetchCategories } from '@/api/modules/category'
+import { auditRealName } from '@/api/modules/real-name'
 import { auditWorker, fetchWorkers, unrestrictWorker, updateWorkerStatus } from '@/api/modules/worker'
 import type { Category, Worker } from '@/api/types'
 import { WORKER_STATUS_META } from '@/constants/worker.constants'
@@ -306,6 +333,52 @@ async function doUnrestrict(row: Worker) {
   } catch {
     // 错误已由 http 拦截器提示
   }
+}
+
+// ---------- 实名审核（docs/changes/015，按账号 user_id） ----------
+async function doApproveRealName(row: Worker) {
+  try {
+    await ElMessageBox.confirm(
+      `确认通过师傅「${row.real_name || row.name || row.id}」的实名认证？`,
+      '实名审核',
+      { confirmButtonText: '通过', cancelButtonText: '取消', type: 'success' },
+    )
+  } catch {
+    return
+  }
+  try {
+    await auditRealName(row.user_id, { action: 'approve' })
+    ElMessage.success('已通过，小程序徽章变为「已实名」')
+    load()
+  } catch {
+    // 错误已由 http 拦截器提示
+  }
+}
+
+function doRejectRealName(row: Worker) {
+  ElMessageBox.prompt('请填写驳回原因', '驳回实名', {
+    confirmButtonText: '驳回',
+    cancelButtonText: '取消',
+    type: 'warning',
+    inputValidator: (v: string) => {
+      if (!v || !v.trim()) return '驳回需填写原因'
+      if (v.trim().length > 200) return '原因不能超过 200 字'
+      return true
+    },
+  }).then(
+    async ({ value }) => {
+      try {
+        await auditRealName(row.user_id, { action: 'reject', reason: String(value).trim() })
+        ElMessage.success('已驳回，用户可修改后重新提交')
+        load()
+      } catch {
+        // 错误已由 http 拦截器提示
+      }
+    },
+    () => {
+      // 用户放弃
+    },
+  )
 }
 
 // ---------- 初始化 ----------

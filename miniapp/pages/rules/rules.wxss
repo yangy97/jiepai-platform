@@ -1,0 +1,97 @@
+/* pages/rules —— 平台规则中心 */
+.rules__tabs {
+  display: flex;
+  gap: 12rpx;
+  padding: 20rpx 24rpx 8rpx;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.rules__tab {
+  flex-shrink: 0;
+  padding: 12rpx 26rpx;
+  font-size: 26rpx;
+  color: #5b6172;
+  background: #ffffff;
+  border-radius: 999rpx;
+}
+
+.rules__tab.is-active {
+  color: #ffffff;
+  background: #ff6a3d;
+  font-weight: 600;
+}
+
+.rules__card {
+  background: #ffffff;
+  border-radius: 16rpx;
+  margin: 16rpx 24rpx 0;
+  padding: 8rpx 26rpx;
+}
+
+.rules__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24rpx 0;
+}
+
+.rules__head-main {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  flex: 1;
+  overflow: hidden;
+}
+
+.rules__badge {
+  padding: 4rpx 14rpx;
+  font-size: 21rpx;
+  color: #fff;
+  background: #ff6a3d;
+  border-radius: 8rpx;
+}
+
+.rules__cat {
+  font-size: 22rpx;
+  color: #8a90a0;
+}
+
+.rules__title {
+  font-size: 29rpx;
+  font-weight: 600;
+  color: #222;
+}
+
+.rules__arrow {
+  font-size: 36rpx;
+  color: #b7bcc9;
+  transform: rotate(0deg);
+  transition: transform 0.15s;
+}
+
+.rules__arrow.is-open {
+  transform: rotate(90deg);
+}
+
+.rules__content {
+  padding: 4rpx 0 16rpx;
+  font-size: 26rpx;
+  line-height: 1.7;
+  color: #4a5060;
+  white-space: pre-wrap;
+}
+
+.rules__time {
+  padding-bottom: 20rpx;
+  font-size: 22rpx;
+  color: #b7bcc9;
+}
+
+.rules__foot {
+  margin: 32rpx 0 40rpx;
+  text-align: center;
+  font-size: 23rpx;
+  color: #b7bcc9;
+}

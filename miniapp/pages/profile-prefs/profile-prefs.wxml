@@ -1,0 +1,36 @@
+<!-- pages/profile-prefs/profile-prefs.wxml —— 需求偏好（关注的作业类型） -->
+<view class="page ppf">
+
+  <view class="ppf__intro">
+    <text>选择你关注的服务/作业类型，有合适的新单优先通知你</text>
+    <text class="ppf__intro-count">{{selected.length}}/10</text>
+  </view>
+
+  <view class="ppf__tip" wx:if="{{!isWorker}}">
+    <text>🔒 需求偏好面向接单师傅设置</text>
+    <text class="ppf__tip-btn" bindtap="goWorkerApply">去入驻 ›</text>
+  </view>
+
+  <view class="loading" wx:if="{{loading}}"><view class="loading__spin"></view>加载中…</view>
+
+  <block wx:else>
+    <view class="ppf__group" wx:for="{{groups}}" wx:key="key">
+      <view class="ppf__group-name">{{item.name}}</view>
+      <view class="ppf__chips">
+        <view class="ppf__chip {{item2.on ? 'is-on' : ''}}"
+              wx:for="{{item.list}}" wx:key="id" wx:for-item="item2"
+              data-id="{{item2.id}}" bindtap="toggle">
+          <text class="ppf__chip-icon">{{item2.icon}}</text>
+          <text>{{item2.name}}</text>
+          <text class="ppf__chip-check" wx:if="{{item2.on}}">✓</text>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <view class="ppf__foot">
+    <button class="btn btn--primary btn--block" bindtap="save" disabled="{{saving}}">
+      {{saving ? '保存中…' : isWorker ? '保存偏好' : '成为师傅后可保存'}}
+    </button>
+  </view>
+</view>

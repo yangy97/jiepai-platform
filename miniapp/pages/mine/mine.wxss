@@ -117,7 +117,7 @@
 
 /* 钱包 */
 .mine__wallet {
-  margin: -24rpx 24rpx 20rpx;
+  margin: 0 24rpx 20rpx;
   position: relative;
   z-index: 2;
   background: linear-gradient(135deg, #1f2430, #333a4d);
@@ -315,4 +315,206 @@
   color: #8a90a0;
   margin-top: 10rpx;
   text-align: center;
+}
+
+/* —— 头部新版（docs/changes/015）：头像进服务主页 / 实名徽章 / 评分行 / 铃铛 —— */
+.mine__avatar-wrap {
+  position: relative;
+  flex-shrink: 0;
+  margin-right: 26rpx;
+}
+
+.mine__avatar-wrap .mine__avatar,
+.mine__avatar-wrap .mine__avatar-img {
+  margin-right: 0;
+}
+
+.mine__avatar-plus {
+  position: absolute;
+  right: -6rpx;
+  bottom: -2rpx;
+  width: 40rpx;
+  height: 40rpx;
+  line-height: 36rpx;
+  text-align: center;
+  font-size: 28rpx;
+  color: #ff6a3d;
+  background: #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 4rpx 10rpx rgba(31, 36, 48, 0.18);
+}
+
+.mine__rn {
+  margin-left: 16rpx;
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 20rpx;
+  font-size: 22rpx;
+  font-weight: 600;
+  padding: 4rpx 18rpx;
+  flex-shrink: 0;
+}
+
+.mine__rn.is-ok {
+  background: #087b4b;
+}
+
+.mine__score {
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  opacity: 0.95;
+}
+
+.mine__bell {
+  position: relative;
+  width: 76rpx;
+  height: 76rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.mine__bell-icon {
+  font-size: 34rpx;
+}
+
+.mine__bell-dot {
+  position: absolute;
+  top: -8rpx;
+  right: -8rpx;
+  min-width: 34rpx;
+  height: 34rpx;
+  line-height: 34rpx;
+  padding: 0 8rpx;
+  box-sizing: border-box;
+  text-align: center;
+  font-size: 20rpx;
+  font-weight: 700;
+  color: #ffffff;
+  background: #e5484d;
+  border: 3rpx solid #ff7a52;
+  border-radius: 999rpx;
+}
+
+/* —— 身份卡：我要发单 / 我要接单（55飞手同款，docs/changes/015） —— */
+.mine__idcard {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  margin: -36rpx 24rpx 20rpx;
+  padding: 26rpx 28rpx;
+  background: #ffffff;
+  border-radius: 20rpx;
+  box-shadow: 0 10rpx 30rpx rgba(31, 36, 48, 0.1);
+}
+
+.mine__idcard-left {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.mine__idcard-icon {
+  width: 84rpx;
+  height: 84rpx;
+  line-height: 84rpx;
+  text-align: center;
+  font-size: 42rpx;
+  background: linear-gradient(135deg, #fff3ec, #ffe4d6);
+  border-radius: 18rpx;
+  flex-shrink: 0;
+}
+
+.mine__idcard-info {
+  margin-left: 20rpx;
+  min-width: 0;
+}
+
+.mine__idcard-title {
+  font-size: 32rpx;
+  font-weight: 800;
+}
+
+.mine__idcard-desc {
+  margin-top: 6rpx;
+  font-size: 23rpx;
+  color: #8a90a0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mine__idcard-ops {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10rpx;
+  flex-shrink: 0;
+}
+
+.mine__idcard-btn {
+  padding: 14rpx 32rpx;
+  font-size: 25rpx;
+  font-weight: 700;
+  color: #ffffff;
+  background: linear-gradient(90deg, #ff8a5c, #ff5a2b);
+  border-radius: 999rpx;
+  box-shadow: 0 6rpx 16rpx rgba(255, 90, 43, 0.28);
+}
+
+.mine__switch {
+  font-size: 22rpx;
+  color: #8a90a0;
+}
+
+/* —— 常用格子（服务主页体系，docs/changes/015） —— */
+.mine__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 26rpx 8rpx;
+  margin: 0 24rpx 20rpx;
+  padding: 30rpx 16rpx;
+}
+
+.mine__grid-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.mine__grid-icon {
+  width: 88rpx;
+  height: 88rpx;
+  line-height: 88rpx;
+  text-align: center;
+  font-size: 42rpx;
+  border-radius: 22rpx;
+  background: #f1f2f4;
+}
+
+.mine__grid-icon--home { background: #fff0e9; }
+.mine__grid-icon--device { background: #eef4ff; }
+.mine__grid-icon--cert { background: #fdf6e7; }
+.mine__grid-icon--region { background: #eafaf1; }
+.mine__grid-icon--pref { background: #f4f0ff; }
+.mine__grid-icon--rn { background: #f1f2f4; }
+
+.mine__grid-text {
+  font-size: 24rpx;
+  color: #4a5060;
+}
+
+/* 菜单新图标 */
+.mine__menu-icon--rule { background: #f4f0ff; color: #7c5cf0; }
+
+/* —— 退出登录独立按钮（55飞手式） —— */
+.mine__logout {
+  margin: 24rpx 24rpx 0;
+  color: #5b6172;
 }

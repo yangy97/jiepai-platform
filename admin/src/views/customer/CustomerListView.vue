@@ -21,6 +21,22 @@
           <template #default="{ row }">{{ row.name || '未填写' }}</template>
         </ElTableColumn>
         <ElTableColumn prop="phone" label="手机号" width="140" />
+        <ElTableColumn label="实名" width="130" align="center">
+          <template #default="{ row }">
+            <ElTooltip
+              v-if="row.real_name_status === 'rejected' && row.real_name_reason"
+              :content="'驳回原因：' + row.real_name_reason"
+              placement="top"
+            >
+              <ElTag type="danger" size="small" effect="light">已驳回</ElTag>
+            </ElTooltip>
+            <ElTag v-else-if="row.real_name_status === 'approved'" type="success" size="small" effect="light">
+              {{ row.real_name || '已实名' }}
+            </ElTag>
+            <ElTag v-else-if="row.real_name_status === 'pending'" type="warning" size="small" effect="light">待审核</ElTag>
+            <span v-else class="sub-text">未实名</span>
+          </template>
+        </ElTableColumn>
         <ElTableColumn label="注册时间" width="170">
           <template #default="{ row }">{{ formatTime(row.created_at) }}</template>
         </ElTableColumn>
@@ -41,9 +57,13 @@
             <span v-else class="sub-text">—</span>
           </template>
         </ElTableColumn>
-        <ElTableColumn label="操作" width="180" fixed="right">
+        <ElTableColumn label="操作" width="250" fixed="right">
           <template #default="{ row }">
             <ElButton link type="primary" size="small" @click="goOrders(row as Customer)">查看订单</ElButton>
+            <template v-if="row.real_name_status === 'pending'">
+              <ElButton link type="success" size="small" @click="doApproveRealName(row as Customer)">实名通过</ElButton>
+              <ElButton link type="danger" size="small" @click="doRejectRealName(row as Customer)">驳回</ElButton>
+            </template>
             <ElButton
               v-if="isRestricted(row as Customer)"
               link
@@ -89,6 +109,7 @@ import {
 import { onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { fetchCustomers, unrestrictCustomer } from '@/api/modules/customer'
+import { auditRealName } from '@/api/modules/real-name'
 import type { Customer } from '@/api/types'
 import { formatMoney, formatTime } from '@/utils/format'
 
@@ -159,6 +180,52 @@ async function doUnrestrict(row: Customer) {
   } catch {
     // 错误已由 http 拦截器提示
   }
+}
+
+// ---------- 实名审核（docs/changes/015） ----------
+async function doApproveRealName(row: Customer) {
+  try {
+    await ElMessageBox.confirm(
+      `确认通过客户「${row.name || row.phone}」的实名认证（${row.real_name || '未填姓名'}）？`,
+      '实名审核',
+      { confirmButtonText: '通过', cancelButtonText: '取消', type: 'success' },
+    )
+  } catch {
+    return
+  }
+  try {
+    await auditRealName(row.id, { action: 'approve' })
+    ElMessage.success('已通过，小程序徽章变为「已实名」')
+    load()
+  } catch {
+    // 错误已由 http 拦截器提示
+  }
+}
+
+function doRejectRealName(row: Customer) {
+  ElMessageBox.prompt('请填写驳回原因', '驳回实名', {
+    confirmButtonText: '驳回',
+    cancelButtonText: '取消',
+    type: 'warning',
+    inputValidator: (v: string) => {
+      if (!v || !v.trim()) return '驳回需填写原因'
+      if (v.trim().length > 200) return '原因不能超过 200 字'
+      return true
+    },
+  }).then(
+    async ({ value }) => {
+      try {
+        await auditRealName(row.id, { action: 'reject', reason: String(value).trim() })
+        ElMessage.success('已驳回，用户可修改后重新提交')
+        load()
+      } catch {
+        // 错误已由 http 拦截器提示
+      }
+    },
+    () => {
+      // 用户放弃
+    },
+  )
 }
 
 onMounted(load)

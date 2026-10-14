@@ -42,7 +42,10 @@ Component({
             wx.showToast({ title: '已开启，本模板可收到 1 条通知', icon: 'none' });
             this.triggerEvent('done', { accepted: true });
           } else if (!hasTemplateIds()) {
-            wx.showToast({ title: '演示模式：请在 config.js 配置模板 ID', icon: 'none' });
+            // 演示模式（未配置模板 ID）：点击即视为开启，卡片不再复现（docs/changes/011）
+            markAccepted();
+            wx.showToast({ title: '已开启消息通知（演示）', icon: 'none' });
+            this.triggerEvent('done', { accepted: true });
           } else {
             wx.showToast({ title: '未开启，可稍后再试', icon: 'none' });
           }

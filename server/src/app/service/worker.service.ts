@@ -174,3 +174,30 @@ export async function stats(userId: number) {
     status: w.status,
   };
 }
+
+/* ----------------------------- 服务主页子档案（docs/changes/015） ----------------------------- */
+
+/** 服务范围：多选省市 → region 顿号拼接（需已入驻，workers 行存在） */
+export async function updateRegion(userId: number, body: Record<string, any>) {
+  const worker = await Worker.findOne({ where: { user_id: userId }, attributes: ['id', 'region'] });
+  if (!worker) throw badRequest('请先提交入驻申请再设置服务范围');
+  const regions = Array.isArray(body.regions)
+    ? body.regions.map((r: any) => String(r).trim()).filter(Boolean).slice(0, 20)
+    : [];
+  const region = regions.join('、');
+  if (region.length > 100) throw badRequest('服务范围最多 20 个地区');
+  await Worker.update({ region } as Record<string, any>, { where: { id: worker.id } });
+  return { region };
+}
+
+/** 需求偏好：关注的作业/服务类目 id 多选（需已入驻） */
+export async function updatePrefs(userId: number, body: Record<string, any>) {
+  const worker = await Worker.findOne({ where: { user_id: userId }, attributes: ['id', 'pref_categories'] });
+  if (!worker) throw badRequest('请先提交入驻申请再设置需求偏好');
+  const ids = Array.isArray(body.category_ids)
+    ? [...new Set(body.category_ids.map((n: any) => Number(n)).filter((n: number) => n > 0))].slice(0, 10)
+    : [];
+  const prefCategories = ids.join(',');
+  await Worker.update({ pref_categories: prefCategories } as Record<string, any>, { where: { id: worker.id } });
+  return { pref_categories: ids };
+}

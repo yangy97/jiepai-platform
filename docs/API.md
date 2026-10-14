@@ -108,7 +108,7 @@ Authorization: Bearer <token>
 |---|---|---|---|
 | POST | `/api/auth/sms-code` | 无 | `{ phone }` → `{ code: "123456" }`（演示固定验证码） |
 | POST | `/api/auth/login` | 无 | `{ phone, password }` 或 `{ phone, code }` → `{ token, user }` |
-| POST | `/api/auth/register` | 无 | `{ phone, code, password, name, role: "customer"\|"worker" }` → `{ token, user }` |
+| POST | `/api/auth/register` | 无 | `{ phone, code, password, name, role: "customer"\|"worker" }` → `{ token, user }`。**密码复杂度（docs/changes/014）**：≥8 位且同时含字母、数字、符号三类，不满足 → `400`（message 列出缺项）；登录不限制 |
 | GET | `/api/auth/me` | 需登录 | → `{ user }` 当前登录用户 |
 | POST | `/api/auth/wx-code` | 需登录 | `{ code }`（wx.login code）→ `{ ok }`，绑定 openid 供订阅消息推送；mock 模式失败返回 `{ ok:false, mock:true }` |
 
@@ -125,7 +125,9 @@ Authorization: Bearer <token>
 | GET | `/api/home` | 可选 | → `{ banners: [{id,title,image}], categories: [...], notice: "..." }` |
 | GET | `/api/categories` | 可选 | → `{ list: Category[] }` |
 
-`Category`：`{ id, name, icon, min_price, unit, description, status }`
+`Category`：`{ id, name, icon, min_price, unit, description, status, group }`
+
+`group`：大类聚合（docs/changes/012）——`home` 家政服务 / `drone` 无人机作业；小程序首页按它分组切换，管理端类目页有分组列/筛选/表单（库内列名 `cat_group`，`group` 是 SQL 保留字）。
 
 > **类目是动态的**：管理端「服务类目」新增/上架后，小程序首页与下单页立即可见（同一张表）。
 > 订单支持**自定义类型**（见下单接口 `custom_category`），不受固定类目限制。
@@ -259,6 +261,25 @@ Authorization: Bearer <token>
 
 `Post`：`{ id, user_id, content, media_type, images[], video, location, tags[], status, reject_reason, likes_count, author, created_at }`。媒体 URL 为 `/uploads/media/xxx`（静态托管）。
 
+### 4.2 服务主页档案 / 实名 / 平台规则（docs/changes/013 + 015）
+
+| 方法 | 路径 | 鉴权 | 说明 |
+|---|---|---|---|
+| GET | `/api/user/profile` | 需登录 | → `{ user, score, tips[], devices[], credentials[], region, pref_categories[], is_worker, credential_types[] }`。`score` 10 分制档案完整度；`tips` 未完善项 `{ key, text }`（avatar/name/bio/tags/devices/credentials/region/prefs）。**不透出 id_card** |
+| PUT | `/api/user/profile` | 需登录 | `{ name?, bio?, tags?: string[] }` → `{ ok:true }`（服务介绍 ≤300 字，标签 ≤8 个） |
+| POST | `/api/user/real-name` | 需登录 | `{ real_name, id_card }` → `{ status:"pending", real_name }`；身份证 18 位正则，`pending/approved` 状态重复提交 → `400` |
+| GET | `/api/user/devices` | 需登录 | → `{ list }`（user 级，人人可填） |
+| POST | `/api/user/devices` | 需登录 | `{ brand*, model*, max_load?, max_range?, remark? }`（数字串校验）→ `{ device }` |
+| DELETE | `/api/user/devices/:id` | 需登录 | → `{ ok:true }`（仅本人） |
+| GET | `/api/user/credentials` | 需登录 | → `{ list }`（user 级） |
+| POST | `/api/user/credentials` | 需登录 | `{ ctype*, title?, image* }`（ctype ∈ `credential_types`）→ `{ credential }` |
+| DELETE | `/api/user/credentials/:id` | 需登录 | → `{ ok:true }`（仅本人） |
+| PUT | `/api/worker/region` | worker | `{ regions: string[] }`(≤20) → `{ region }`（顿号拼接）；未入驻 → `400` |
+| PUT | `/api/worker/prefs` | worker | `{ category_ids: number[] }`(≤10) → `{ pref_categories }`；未入驻 → `400` |
+| GET | `/api/rules` | 需登录 | 平台规则（仅 `approved`，`is_default` 置顶）→ `{ list: [{ id, category, category_text, title, content, is_default, updated_at }] }` |
+
+`credential_types`：`["CAAC", "UTC", "运营合格证", "营业执照", "其他"]`。
+
 ### 5. 管理端 `/api/admin/*`（全部需 `role=admin`）
 
 | 方法 | 路径 | 说明 |
@@ -285,6 +306,14 @@ Authorization: Bearer <token>
 | POST | `/api/admin/customers/:id/unrestrict` | 手动解除下单限制 |
 | GET | `/api/admin/posts` | 圈子分页 `?status=pending\|approved\|rejected=&keyword=&page=`（含作者姓名/手机号） |
 | POST | `/api/admin/posts/:id/audit` | `{ action: "approve"\|"reject", reason? }`；仅 `pending` 可审（重复审 409）；驳回必填原因；结果站内通知作者（`type=post_audit`） |
+| GET | `/api/admin/rules` | 平台规则分页（全状态）`?status=&category=&page=`（docs/changes/013） |
+| POST | `/api/admin/rules` | `{ category, title, content }` → 新增规则，落 `status=pending` |
+| PUT | `/api/admin/rules/:id` | 编辑规则（重置为 `pending` 重新审核） |
+| POST | `/api/admin/rules/:id/audit` | `{ action: "approve"\|"reject", reason? }`；仅 `pending` 可审（重复审 409）；驳回必填原因 |
+| POST | `/api/admin/rules/:id/default` | 设为默认规则（仅 `approved`，`is_default` 全表互斥唯一） |
+| POST | `/api/admin/users/:id/real-name-audit` | 实名审核（users.id，客户/师傅通用，docs/changes/015）：`{ action: "approve"\|"reject", reason? }`；仅 `pending` 可审（重复审 409）；驳回必填原因 |
+| GET | `/api/admin/customers` | 客户列表行含 `real_name / real_name_status / real_name_reason` |
+| GET | `/api/admin/workers` | 师傅列表行含账号 `real_name_status` |
 
 `Notification`：`{ id, order_id, type, title, content, is_read, created_at }`，`type` 见 `DESIGN-phase2.md` §3.2 事件表。
 

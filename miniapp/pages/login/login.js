@@ -135,8 +135,14 @@ Page({
       wx.showToast({ title: '请输入验证码', icon: 'none' });
       return;
     }
-    if (!regPassword || regPassword.length < 6) {
-      wx.showToast({ title: '密码至少 6 位', icon: 'none' });
+    // 密码复杂度（docs/changes/014）：≥8 位且字母/数字/符号三类齐全，与服务端一致
+    const problems = [];
+    if (!regPassword || regPassword.length < 8) problems.push('至少 8 位');
+    if (!/[A-Za-z]/.test(regPassword || '')) problems.push('含字母');
+    if (!/\d/.test(regPassword || '')) problems.push('含数字');
+    if (!/[^A-Za-z0-9]/.test(regPassword || '')) problems.push('含符号');
+    if (problems.length) {
+      wx.showToast({ title: '密码需' + problems.join('、'), icon: 'none', duration: 2500 });
       return;
     }
     if (!regName) {

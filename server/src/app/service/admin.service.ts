@@ -135,10 +135,10 @@ export async function workerList(params: Record<string, any>) {
     include: [{ model: User, as: 'user', attributes: [], required: true }],
   });
 
-  // 列表 - FIELD 排序（待审优先），关联带出 user 手机号/姓名
+  // 列表 - FIELD 排序（待审优先），关联带出 user 手机号/姓名/实名状态
   const rows = await Worker.findAll({
     where,
-    include: [{ model: User, as: 'user', attributes: ['phone', 'name'], required: true }],
+    include: [{ model: User, as: 'user', attributes: ['phone', 'name', 'real_name_status'], required: true }],
     order: [
       [literal("FIELD(`Worker`.`status`,'pending','approved','rejected','disabled')"), 'ASC'],
       ['id', 'DESC'],
@@ -150,7 +150,10 @@ export async function workerList(params: Record<string, any>) {
   });
 
   // 扁平化
-  const list = (rows as any[]).map((r) => formatWorker(r, { phone: r.user?.phone, name: r.user?.name }));
+  const list = (rows as any[]).map((r) => ({
+    ...formatWorker(r, { phone: r.user?.phone, name: r.user?.name }),
+    real_name_status: r.user?.real_name_status || 'none',
+  }));
   return { list, total, page: p, page_size: size };
 }
 
@@ -237,7 +240,7 @@ export async function customerList(params: Record<string, any>) {
   const [rows, total] = await Promise.all([
     User.findAll({
       where,
-      attributes: ['id', 'phone', 'name', 'avatar', 'rating', 'restricted', 'restricted_reason', 'restricted_until', 'created_at'],
+      attributes: ['id', 'phone', 'name', 'avatar', 'rating', 'restricted', 'restricted_reason', 'restricted_until', 'real_name', 'real_name_status', 'real_name_reason', 'created_at'],
       order: [['id', 'DESC']],
       limit: size,
       offset,
@@ -281,6 +284,9 @@ export async function customerList(params: Record<string, any>) {
       restricted: Number(r.restricted) || 0,
       restricted_reason: r.restricted_reason || '',
       restricted_until: r.restricted_until || null,
+      real_name: r.real_name || '',
+      real_name_status: r.real_name_status || 'none',
+      real_name_reason: r.real_name_reason || '',
     };
   });
 
@@ -288,6 +294,23 @@ export async function customerList(params: Record<string, any>) {
 }
 
 /* --------------------------- 类目管理 --------------------------- */
+
+/** 实名审核（docs/changes/015）：仅 pending 可审，重复审 409 */
+export async function realNameAudit(userId: number, action?: string, reason?: string) {
+  if (!['approve', 'reject'].includes(String(action))) throw badRequest('action 不合法（approve/reject）');
+  const target = action === 'approve' ? 'approved' : 'rejected';
+  const rejectReason = action === 'reject' ? String(reason ?? '').trim().slice(0, 200) : '';
+  if (action === 'reject' && !rejectReason) throw badRequest('驳回需填写原因');
+
+  const exists = await User.findByPk(userId, { attributes: ['id', 'real_name_status'] });
+  if (!exists) throw notFound('用户不存在');
+  const [affected] = await User.update(
+    { real_name_status: target, real_name_reason: rejectReason } as Record<string, any>,
+    { where: { id: userId, real_name_status: 'pending' } },
+  );
+  if (!affected) throw conflict('仅待审核状态可审核（可能已被处理）');
+  return { ok: true, real_name_status: target };
+}
 
 function mapCat(r: any) {
   return {
@@ -299,6 +322,7 @@ function mapCat(r: any) {
     description: r.description,
     sort: r.sort,
     status: r.status,
+    group: r.group || 'home',
     created_at: r.created_at,
   };
 }
@@ -309,7 +333,7 @@ export async function categoryList() {
 }
 
 function checkCatBody(body: Record<string, any>, requireAll: boolean) {
-  const { name, icon, min_price, unit, description = '', sort = 0, status = 1 } = body;
+  const { name, icon, min_price, unit, description = '', sort = 0, status = 1, group = 'home' } = body;
   if (requireAll && !name) throw badRequest('类目名称必填');
   if (min_price !== undefined && Number(min_price) < 0) throw badRequest('起步价不能为负');
   return {
@@ -320,6 +344,7 @@ function checkCatBody(body: Record<string, any>, requireAll: boolean) {
     description,
     sort: Number(sort) || 0,
     status: Number(status) === 0 ? 0 : 1,
+    group: ['home', 'drone'].includes(String(group)) ? String(group) : 'home',
   };
 }
 

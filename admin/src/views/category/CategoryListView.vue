@@ -9,18 +9,32 @@
 
     <div class="table-title">
       <span>服务类目</span>
-      <ElButton type="primary" :icon="Plus" @click="openCreate">新建类目</ElButton>
+      <div class="table-title-ops">
+        <ElRadioGroup v-model="groupFilter" size="small">
+          <ElRadioButton value="">全部</ElRadioButton>
+          <ElRadioButton value="home">家政服务</ElRadioButton>
+          <ElRadioButton value="drone">无人机作业</ElRadioButton>
+        </ElRadioGroup>
+        <ElButton type="primary" :icon="Plus" @click="openCreate">新建类目</ElButton>
+      </div>
     </div>
 
     <!-- 类目表格：撑满剩余高度，表体在可视区内滚动 -->
     <div class="table-wrap">
-      <ElTable v-loading="loading" :data="list" empty-text="暂无类目" style="width: 100%">
+      <ElTable v-loading="loading" :data="filteredList" empty-text="暂无类目" style="width: 100%">
         <ElTableColumn label="图标" width="80" align="center">
           <template #default="{ row }">
             <span class="category-icon">{{ row.icon || '🔧' }}</span>
           </template>
         </ElTableColumn>
         <ElTableColumn prop="name" label="名称" min-width="120" />
+        <ElTableColumn label="分组" width="110" align="center">
+          <template #default="{ row }">
+            <ElTag :type="row.group === 'drone' ? 'primary' : 'info'" size="small" effect="light">
+              {{ row.group === 'drone' ? '无人机作业' : '家政服务' }}
+            </ElTag>
+          </template>
+        </ElTableColumn>
         <ElTableColumn label="起步价" width="110" align="right">
           <template #default="{ row }">¥{{ formatMoney(row.min_price) }}</template>
         </ElTableColumn>
@@ -57,6 +71,12 @@
       <ElForm ref="formRef" :model="form" :rules="rules" label-width="90px">
         <ElFormItem label="名称" prop="name">
           <ElInput v-model="form.name" placeholder="如：家电清洗" maxlength="50" />
+        </ElFormItem>
+        <ElFormItem label="分组" prop="group">
+          <ElRadioGroup v-model="form.group">
+            <ElRadioButton value="home">家政服务</ElRadioButton>
+            <ElRadioButton value="drone">无人机作业</ElRadioButton>
+          </ElRadioGroup>
         </ElFormItem>
         <ElFormItem label="图标" prop="icon">
           <div style="width: 100%">
@@ -124,19 +144,26 @@ import {
   ElSwitch,
   ElTable,
   ElTableColumn,
+  ElTag,
   type FormInstance,
   type FormRules,
 } from 'element-plus'
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { createCategory, deleteCategory, fetchCategories, updateCategory } from '@/api/modules/category'
 import type { Category } from '@/api/types'
 import { formatMoney } from '@/utils/format'
 
-/** 快捷 emoji 列表 */
-const EMOJIS = ['🧹', '🔧', '🪟', '🛠️', '🚿', '🧽', '❄️', '🔌', '🪛', '🚪', '🛋️', '🐛']
+/** 快捷 emoji 列表（含无人机作业常用图标，docs/changes/012） */
+const EMOJIS = ['🧹', '🔧', '🪟', '🛠️', '🚿', '🧽', '❄️', '🔌', '🪛', '🚪', '🛋️', '🐛', '🌾', '🏗️', '🗺️', '✈️', '📡', '🎬']
 
 const loading = ref(false)
 const list = ref<Category[]>([])
+const groupFilter = ref<'' | 'home' | 'drone'>('')
+
+/** 分组筛选（客户端过滤，全量数据） */
+const filteredList = computed(() =>
+  groupFilter.value ? list.value.filter((c) => (c.group || 'home') === groupFilter.value) : list.value,
+)
 
 async function load() {
   loading.value = true
@@ -162,6 +189,7 @@ async function toggleStatus(row: Category, on: boolean) {
       description: row.description,
       sort: row.sort,
       status: on ? 1 : 0,
+      group: row.group || 'home',
     })
     ElMessage.success(on ? '已上架' : '已下架')
     load()
@@ -184,6 +212,7 @@ const form = reactive({
   sort: 0,
   status: 1,
   description: '',
+  group: 'home' as string,
 })
 
 /** 通用：不允许纯空格 */
@@ -216,6 +245,7 @@ function resetForm() {
   form.sort = 0
   form.status = 1
   form.description = ''
+  form.group = 'home'
 }
 
 function openCreate() {
@@ -232,6 +262,7 @@ function openEdit(row: Category) {
   form.sort = row.sort
   form.status = row.status
   form.description = row.description
+  form.group = row.group || 'home'
   formVisible.value = true
 }
 
@@ -249,6 +280,7 @@ async function submit() {
         description: form.description,
         sort: form.sort,
         status: form.status,
+        group: form.group,
       }
       if (form.id) {
         await updateCategory(form.id, payload)
@@ -291,6 +323,12 @@ onMounted(load)
 <style scoped>
 .category-icon {
   font-size: 22px;
+}
+
+.table-title-ops {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 .emoji-picker {

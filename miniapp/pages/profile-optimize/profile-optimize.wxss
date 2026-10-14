@@ -1,0 +1,108 @@
+/* pages/profile-optimize —— 评分优化（图6） */
+.po__hero {
+  margin: 24rpx;
+  padding: 48rpx 32rpx 40rpx;
+  text-align: center;
+  background: linear-gradient(135deg, #fff3ec, #ffe8dd);
+  border-radius: 20rpx;
+}
+
+.po__ring {
+  width: 220rpx;
+  height: 220rpx;
+  margin: 0 auto;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, #fff7f2 78%, transparent 79% 100%),
+    conic-gradient(#ff6a3d 0deg, #ffd2bd 0deg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10rpx 30rpx rgba(255, 106, 61, 0.2);
+}
+
+.po__score {
+  font-size: 68rpx;
+  font-weight: 800;
+  color: #ff5a2b;
+  line-height: 1;
+}
+
+.po__unit {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: #b7bcc9;
+}
+
+.po__hero-title {
+  margin-top: 26rpx;
+  font-size: 31rpx;
+  font-weight: 700;
+}
+
+.po__hero-desc {
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  color: #8a4a2a;
+  line-height: 1.6;
+}
+
+.po__sec-title {
+  padding: 8rpx 32rpx 4rpx;
+  font-size: 28rpx;
+  font-weight: 700;
+}
+
+.po__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12rpx;
+  margin: 0 24rpx;
+  padding: 44rpx;
+}
+
+.po__empty-icon { font-size: 64rpx; }
+.po__empty-text { font-size: 27rpx; color: #5b6172; }
+
+.po__tip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 16rpx 24rpx 0;
+  padding: 26rpx;
+  gap: 16rpx;
+}
+
+.po__tip-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 16rpx;
+  flex: 1;
+}
+
+.po__tip-dot {
+  width: 14rpx;
+  height: 14rpx;
+  margin-top: 14rpx;
+  background: #ff6a3d;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.po__tip-text {
+  font-size: 27rpx;
+  color: #4a5060;
+  line-height: 1.6;
+}
+
+.po__tip-btn {
+  flex-shrink: 0;
+  padding: 12rpx 26rpx;
+  font-size: 25rpx;
+  font-weight: 600;
+  color: #ff6a3d;
+  border: 2rpx solid #ff6a3d;
+  border-radius: 999rpx;
+}

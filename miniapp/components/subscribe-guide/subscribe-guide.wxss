@@ -99,3 +99,100 @@
 }
 
 .sg-modal__btn--main.is-acting { opacity: 0.6; }
+
+/* —— 卡片模式（docs/changes/011，55飞手「开启消息通知」卡片） —— */
+.sg-card {
+  position: relative;
+  margin: 16rpx 24rpx 0;
+  padding: 28rpx 28rpx 24rpx;
+  background: #ffffff;
+  border-radius: 20rpx;
+  box-shadow: 0 6rpx 24rpx rgba(255, 106, 61, 0.12);
+  overflow: hidden;
+}
+
+.sg-card::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 8rpx;
+  height: 100%;
+  background: #ff6a3d;
+}
+
+.sg-card__close {
+  position: absolute;
+  top: 18rpx;
+  right: 24rpx;
+  width: 44rpx;
+  height: 44rpx;
+  line-height: 44rpx;
+  text-align: center;
+  font-size: 26rpx;
+  color: #b7bcc9;
+}
+
+.sg-card__head {
+  display: flex;
+  align-items: center;
+}
+
+.sg-card__bell {
+  width: 76rpx;
+  height: 76rpx;
+  line-height: 76rpx;
+  text-align: center;
+  font-size: 40rpx;
+  background: linear-gradient(135deg, #ff8a5c, #ff5a2b);
+  border-radius: 50%;
+  box-shadow: 0 6rpx 16rpx rgba(255, 90, 43, 0.3);
+  flex-shrink: 0;
+}
+
+.sg-card__info {
+  flex: 1;
+  margin-left: 22rpx;
+  padding-right: 50rpx;
+}
+
+.sg-card__title {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #222;
+}
+
+.sg-card__desc {
+  margin-top: 6rpx;
+  font-size: 25rpx;
+  color: #8a90a0;
+}
+
+.sg-card__ops {
+  display: flex;
+  gap: 20rpx;
+  margin-top: 26rpx;
+}
+
+.sg-card__btn {
+  flex: 1;
+  height: 76rpx;
+  line-height: 76rpx;
+  text-align: center;
+  font-size: 28rpx;
+  font-weight: 600;
+  border-radius: 999rpx;
+}
+
+.sg-card__btn--ghost {
+  color: #5b6172;
+  background: #f1f2f4;
+}
+
+.sg-card__btn--main {
+  color: #fff;
+  background: linear-gradient(90deg, #ff8a5c, #ff5a2b);
+  box-shadow: 0 6rpx 16rpx rgba(255, 90, 43, 0.28);
+}
+
+.sg-card__btn--main.is-acting { opacity: 0.6; }

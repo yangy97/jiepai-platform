@@ -91,9 +91,10 @@
 
     <view class="login__field">
       <text class="login__prefix">🔑</text>
-      <input class="login__input" password placeholder="请设置密码（至少 6 位）" placeholder-class="ph"
+      <input class="login__input" password placeholder="至少 8 位，含字母、数字、符号" placeholder-class="ph"
              value="{{regPassword}}" data-key="regPassword" bindinput="onInput" />
     </view>
+    <view class="login__tip">密码需至少 8 位，且同时包含字母、数字与符号</view>
 
     <!-- 角色选择 -->
     <view class="login__role-title">选择角色</view>

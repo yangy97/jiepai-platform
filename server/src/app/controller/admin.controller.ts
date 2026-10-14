@@ -9,6 +9,7 @@ import * as payService from '../service/pay.service';
 import * as notificationService from '../service/notification.service';
 import * as restrictService from '../service/restrict.service';
 import * as postService from '../service/post.service';
+import * as ruleService from '../service/rule.service';
 
 export default (router: import('express').Router) => {
   // ---------- 概览 ----------
@@ -116,5 +117,31 @@ export default (router: import('express').Router) => {
 
   router.post('/admin/posts/:id/audit', asyncHandler(async (req, res) => {
     ok(res, await postService.audit(Number(req.params.id), req.body && req.body.action, req.body && req.body.reason));
+  }));
+
+  // ---------- 平台规则（docs/changes/013） ----------
+  router.get('/admin/rules', asyncHandler(async (req, res) => {
+    ok(res, await ruleService.adminList(req.query));
+  }));
+
+  router.post('/admin/rules', asyncHandler(async (req, res) => {
+    ok(res, await ruleService.create(req.user!.id, req.body || {}));
+  }));
+
+  router.put('/admin/rules/:id', asyncHandler(async (req, res) => {
+    ok(res, await ruleService.update(Number(req.params.id), req.body || {}));
+  }));
+
+  router.post('/admin/rules/:id/audit', asyncHandler(async (req, res) => {
+    ok(res, await ruleService.audit(Number(req.params.id), req.body && req.body.action, req.body && req.body.reason));
+  }));
+
+  router.post('/admin/rules/:id/default', asyncHandler(async (req, res) => {
+    ok(res, await ruleService.setDefault(Number(req.params.id)));
+  }));
+
+  // ---------- 实名审核（docs/changes/015） ----------
+  router.post('/admin/users/:id/real-name-audit', asyncHandler(async (req, res) => {
+    ok(res, await adminService.realNameAudit(Number(req.params.id), req.body && req.body.action, req.body && req.body.reason));
   }));
 };

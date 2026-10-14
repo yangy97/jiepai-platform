@@ -3,6 +3,7 @@
   "enablePullDownRefresh": true,
   "backgroundTextStyle": "dark",
   "usingComponents": {
-    "order-card": "/components/order-card/order-card"
+    "order-card": "/components/order-card/order-card",
+    "subscribe-guide": "/components/subscribe-guide/subscribe-guide"
   }
 }

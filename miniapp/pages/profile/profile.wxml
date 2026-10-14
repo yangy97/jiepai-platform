@@ -1,0 +1,99 @@
+<!-- pages/profile/profile.wxml —— 服务主页（图5，docs/changes/015） -->
+<view class="page pf">
+
+  <view class="loading" wx:if="{{loading}}"><view class="loading__spin"></view>加载中…</view>
+
+  <block wx:elif="{{user}}">
+    <!-- 头部：头像 + 昵称 + 实名徽章 -->
+    <view class="pf__head">
+      <button class="pf__avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
+        <image wx:if="{{_avatarUrl}}" class="pf__avatar-img" src="{{_avatarUrl}}" mode="aspectFill"></image>
+        <view wx:else class="pf__avatar">{{user.name ? user.name[0] : '友'}}</view>
+        <view class="pf__avatar-dot {{avatarUploading ? 'is-busy' : ''}}">{{avatarUploading ? '…' : '✎'}}</view>
+      </button>
+      <view class="pf__id">
+        <input class="pf__name-input" value="{{user.name}}" bindblur="onName" maxlength="20" placeholder="点击编辑昵称" placeholder-class="ph" />
+        <view class="pf__phone">{{user.real_name_status === 'approved' ? '✅ 已实名' : user.real_name_status === 'pending' ? '⏳ 实名审核中' : '未实名'}}
+          <text class="pf__phone-link" bindtap="goRealName">去认证 ›</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 服务介绍 -->
+    <view class="card pf__card">
+      <view class="pf__card-head">
+        <text class="pf__card-title">服务介绍</text>
+        <view class="pf__save {{bioSaving ? 'is-acting' : ''}}" bindtap="saveBio">保存</view>
+      </view>
+      <textarea class="pf__bio" value="{{bioDraft}}" bindinput="onBio" maxlength="300"
+                placeholder="介绍一下你的服务经验、擅长领域、服务区域…" placeholder-class="ph"></textarea>
+      <view class="pf__count">{{bioDraft.length}}/300</view>
+    </view>
+
+    <!-- 能力标签 -->
+    <view class="card pf__card">
+      <view class="pf__card-head">
+        <text class="pf__card-title">能力标签</text>
+      </view>
+      <view class="pf__tags">
+        <view class="pf__tag" wx:for="{{profile.user.tags}}" wx:key="*this">
+          <text>{{item}}</text>
+          <text class="pf__tag-x" data-idx="{{index}}" bindtap="removeTag">✕</text>
+        </view>
+        <view class="pf__tag-add">
+          <input class="pf__tag-input" placeholder="输入标签回车/点+添加" placeholder-class="ph"
+                 value="{{tagDraft}}" bindinput="onTagDraft" bindconfirm="addTag" maxlength="10" />
+          <text class="pf__tag-plus" bindtap="addTag">＋</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 四个子档案（图5：作业设备 / 需求偏好 / 服务范围 / 服务资质） -->
+    <view class="pf__assets">
+      <view class="pf__asset" bindtap="goDevices">
+        <view class="pf__asset-top">
+          <view class="pf__asset-icon pf__asset-icon--device">🚚</view>
+          <text class="pf__asset-plus">＋</text>
+        </view>
+        <view class="pf__asset-title">作业设备</view>
+        <view class="pf__asset-sub">{{profile.devices.length ? profile.devices.length + ' 台设备' : '尚未添加'}}</view>
+      </view>
+      <view class="pf__asset" bindtap="goPrefs">
+        <view class="pf__asset-top">
+          <view class="pf__asset-icon pf__asset-icon--pref">🎯</view>
+          <text class="pf__asset-plus">＋</text>
+        </view>
+        <view class="pf__asset-title">需求偏好</view>
+        <view class="pf__asset-sub">{{!profile.is_worker ? '入驻后可设置' : profile.pref_categories.length ? '已关注 ' + profile.pref_categories.length + ' 类' : '尚未设置'}}</view>
+      </view>
+      <view class="pf__asset" bindtap="goRegion">
+        <view class="pf__asset-top">
+          <view class="pf__asset-icon pf__asset-icon--region">📍</view>
+          <text class="pf__asset-plus">＋</text>
+        </view>
+        <view class="pf__asset-title">服务范围</view>
+        <view class="pf__asset-sub">{{!profile.is_worker ? '入驻后可设置' : profile.region ? profile.region : '尚未设置'}}</view>
+      </view>
+      <view class="pf__asset" bindtap="goCredentials">
+        <view class="pf__asset-top">
+          <view class="pf__asset-icon pf__asset-icon--cert">🎖️</view>
+          <text class="pf__asset-plus">＋</text>
+        </view>
+        <view class="pf__asset-title">服务资质</view>
+        <view class="pf__asset-sub">{{profile.credentials.length ? profile.credentials.length + ' 个资质' : '尚未上传'}}</view>
+      </view>
+    </view>
+
+    <!-- 未入驻提示 -->
+    <view class="pf__join" wx:if="{{!profile.is_worker}}" bindtap="goWorkerApply">
+      <text>🚀 成为师傅后可设置服务范围与需求偏好，开始接单赚钱</text>
+      <text class="pf__join-btn">去入驻 ›</text>
+    </view>
+
+    <!-- 浮动「评分 立即优化」（图6 入口） -->
+    <view class="pf__float" bindtap="goOptimize">
+      <text class="pf__float-score">{{profile.score}} 分</text>
+      <text class="pf__float-btn">立即优化</text>
+    </view>
+  </block>
+</view>

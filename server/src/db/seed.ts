@@ -9,25 +9,32 @@ import { genOrderNo } from '../util/orderNo';
 
 const force = process.argv.includes('--force');
 
-/** 类目：name, icon, min_price, unit, description, sort */
-const CATEGORIES: Array<[string, string, number, string, string, number]> = [
-  ['家电清洗', '🧹', 89, '次', '油烟机、空调、洗衣机深度清洗消毒', 98],
-  ['管道疏通', '🔧', 79, '次', '马桶、地漏、下水道专业疏通', 95],
-  ['家具安装', '🪑', 69, '件', '衣柜、床、橱柜上门安装拆卸', 90],
-  ['灯具电路', '💡', 79, '次', '灯具安装、开关插座更换、线路检修', 88],
-  ['保洁保养', '🧽', 45, '小时', '日常保洁、深度开荒、玻璃清洗', 85],
-  ['墙面修补', '🎨', 120, '㎡', '刮腻子、补漆、瓷砖空鼓修复', 70],
-  ['开锁换锁', '🔑', 100, '次', '24小时开锁、换芯、指纹锁安装', 80],
-  ['搬运重物', '📦', 150, '次', '家具搬运、同城拉货、上门拆装', 65],
+/** 类目：name, icon, min_price, unit, description, sort, group（home 家政 / drone 无人机作业，docs/changes/012） */
+const CATEGORIES: Array<[string, string, number, string, string, number, string]> = [
+  ['家电清洗', '🧹', 89, '次', '油烟机、空调、洗衣机深度清洗消毒', 98, 'home'],
+  ['管道疏通', '🔧', 79, '次', '马桶、地漏、下水道专业疏通', 95, 'home'],
+  ['家具安装', '🪑', 69, '件', '衣柜、床、橱柜上门安装拆卸', 90, 'home'],
+  ['灯具电路', '💡', 79, '次', '灯具安装、开关插座更换、线路检修', 88, 'home'],
+  ['保洁保养', '🧽', 45, '小时', '日常保洁、深度开荒、玻璃清洗', 85, 'home'],
+  ['墙面修补', '🎨', 120, '㎡', '刮腻子、补漆、瓷砖空鼓修复', 70, 'home'],
+  ['开锁换锁', '🔑', 100, '次', '24小时开锁、换芯、指纹锁安装', 80, 'home'],
+  ['搬运重物', '📦', 150, '次', '家具搬运、同城拉货、上门拆装', 65, 'home'],
   // —— 第二批：更多上门服务类型 ——
-  ['家电维修', '🔩', 120, '次', '冰箱、洗衣机、热水器等故障检修', 76],
-  ['水电维修', '⚡', 90, '次', '漏水跳闸、插座龙头、水管改造', 74],
-  ['空调移机', '❄️', 160, '台', '空调加氟、拆装移机、清洗保养', 72],
-  ['消杀除螨', '🧴', 199, '次', '甲醛治理、蟑螂蚊虫消杀、床垫除螨', 68],
-  ['门窗五金', '🚪', 110, '次', '纱窗更换、门窗打胶、合页锁体维修', 62],
-  ['母婴家电', '🍼', 89, '次', '婴儿床安装、推车消毒、安全座椅安装', 58],
-  ['宠物上门', '🐾', 80, '次', '上门喂猫遛狗、铲屎、临时照看', 55],
-  ['收纳整理', '🧳', 150, '小时', '衣橱整理、搬家复原、全屋收纳规划', 52],
+  ['家电维修', '🔩', 120, '次', '冰箱、洗衣机、热水器等故障检修', 76, 'home'],
+  ['水电维修', '⚡', 90, '次', '漏水跳闸、插座龙头、水管改造', 74, 'home'],
+  ['空调移机', '❄️', 160, '台', '空调加氟、拆装移机、清洗保养', 72, 'home'],
+  ['消杀除螨', '🧴', 199, '次', '甲醛治理、蟑螂蚊虫消杀、床垫除螨', 68, 'home'],
+  ['门窗五金', '🚪', 110, '次', '纱窗更换、门窗打胶、合页锁体维修', 62, 'home'],
+  ['母婴家电', '🍼', 89, '次', '婴儿床安装、推车消毒、安全座椅安装', 58, 'home'],
+  ['宠物上门', '🐾', 80, '次', '上门喂猫遛狗、铲屎、临时照看', 55, 'home'],
+  ['收纳整理', '🧳', 150, '小时', '衣橱整理、搬家复原、全屋收纳规划', 52, 'home'],
+  // —— 无人机作业类型（docs/changes/012）——
+  ['植保飞防', '🌾', 600, '亩', '农药喷洒、施肥、播种飞防作业', 97, 'drone'],
+  ['吊运运输', '🏗️', 800, '趟', '建材、苗木、器材高空吊运转运', 96, 'drone'],
+  ['测绘航拍', '🗺️', 1200, '架次', '地形测绘、三维建模、正射影像采集', 92, 'drone'],
+  ['电力巡检', '⚡', 1500, '基', '输电线路、光伏电站、风机巡检', 91, 'drone'],
+  ['航拍摄影', '🎬', 900, '次', '婚庆、活动、地产宣传影视航拍', 89, 'drone'],
+  ['维修调试', '🛠️', 200, '台', '无人机检修、调参、飞控调试', 84, 'drone'],
 ];
 
 /** 客户：phone, name */
@@ -94,11 +101,33 @@ async function ensureCategories(conn: PoolConnection): Promise<number> {
   const [exist] = await conn.query<RowDataPacket[]>('SELECT name FROM service_categories');
   const has = new Set(exist.map((r) => r.name as string));
   let added = 0;
-  for (const [name, icon, minPrice, unit, desc, sort] of CATEGORIES) {
+  for (const [name, icon, minPrice, unit, desc, sort, group] of CATEGORIES) {
     if (has.has(name)) continue;
     await conn.query(
-      'INSERT INTO service_categories (name, icon, min_price, unit, description, sort, status) VALUES (?,?,?,?,?,?,1)',
-      [name, icon, minPrice, unit, desc, sort],
+      'INSERT INTO service_categories (name, icon, min_price, unit, description, sort, status, cat_group) VALUES (?,?,?,?,?,?,1,?)',
+      [name, icon, minPrice, unit, desc, sort, group],
+    );
+    added += 1;
+  }
+  return added;
+}
+
+/** 幂等补齐默认平台规则（docs/changes/013）：approved 兜底，其一为默认 */
+const DEFAULT_RULES: Array<[string, string, string, number]> = [
+  ['general', '平台总则', '接派是面向家政与无人机作业的上门服务接单派单平台。客户发布需求，师傅抢单或由运营派单，平台担保交易、全程留痕。请诚信经营，共同维护平台秩序。', 1],
+  ['publish', '发单规则', '1. 发单需填写真实的服务地址与联系方式；\n2. 需求描述应清晰具体，不得发布虚假、违法违规内容；\n3. 订单价格以平台计价为准，禁止线下私自交易；\n4. 订单取消按退款政策执行，恶意取消将被限制下单。', 0],
+  ['accept', '接单规则', '1. 接单后请准时上门，确需改期请提前与客户沟通；\n2. 作业须遵守安全规范，特种作业请持证上岗；\n3. 完工后如实填写金额，多退少补；\n4. 严禁转单、飞单，违规将被限制接单。', 0],
+  ['reward', '赏罚规则', '1. 完成订单获全额货款，评价低于 3 星将触发接单限制；\n2. 连续 5 单平均评分低于 3.0 分，暂停接单 7 天；\n3. 客户恶意差评经核实可撤销；\n4. 严重违规（欺诈、安全事故）永久清退并保留追责权利。', 0],
+];
+async function ensureRules(conn: PoolConnection): Promise<number> {
+  const [exist] = await conn.query<RowDataPacket[]>('SELECT title FROM platform_rules');
+  const has = new Set(exist.map((r) => r.title as string));
+  let added = 0;
+  for (const [category, title, content, isDefault] of DEFAULT_RULES) {
+    if (has.has(title)) continue;
+    await conn.query(
+      'INSERT INTO platform_rules (category, title, content, is_default, status) VALUES (?,?,?,?,\'approved\')',
+      [category, title, content, isDefault],
     );
     added += 1;
   }
@@ -183,8 +212,9 @@ async function main() {
     const [[{ c }]] = await conn.query<RowDataPacket[]>('SELECT COUNT(*) AS c FROM users');
     if (c > 0 && !force) {
       const added = await ensureCategories(conn);
+      const rules = await ensureRules(conn);
       await ensureHourlyDemo(conn); // 阶段二：补 hourly 演示单（幂等）
-      console.log(`[seed] 已有数据，跳过全量初始化；本次补入服务类目 ${added} 个（共 ${CATEGORIES.length} 个内置类型）`);
+      console.log(`[seed] 已有数据，跳过全量初始化；本次补入服务类目 ${added} 个、默认规则 ${rules} 条（共 ${CATEGORIES.length} 个内置类型）`);
       return;
     }
     if (force) {
@@ -223,6 +253,7 @@ async function main() {
 
     // ---------- 类目（幂等：只补缺失的） ----------
     await ensureCategories(conn);
+    await ensureRules(conn); // 平台规则默认数据（docs/changes/013）
     const categoryIds = await categoryIdsByIndex(conn);
 
     // ---------- 师傅档案 ----------

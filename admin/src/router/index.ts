@@ -2,6 +2,7 @@ import {
   ChatDotRound,
   Grid,
   List,
+  Document,
   Odometer,
   User,
   UserFilled,
@@ -54,6 +55,12 @@ const router = createRouter({
           name: 'posts',
           component: () => import('@/views/posts/PostListView.vue'),
           meta: { isMenu: true, text: '圈子审核', icon: ChatDotRound },
+        },
+        {
+          path: 'rules',
+          name: 'rules',
+          component: () => import('@/views/rules/RuleListView.vue'),
+          meta: { isMenu: true, text: '平台规则', icon: Document },
         },
         {
           path: 'categories',

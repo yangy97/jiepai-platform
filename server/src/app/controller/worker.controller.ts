@@ -19,6 +19,15 @@ export default (workerRouter: Router, walletRouter: Router) => {
     ok(res, await workerService.stats(req.user!.id));
   }));
 
+  // 服务主页子档案：服务范围 / 需求偏好（docs/changes/015）
+  workerRouter.put('/worker/region', asyncHandler(async (req, res) => {
+    ok(res, await workerService.updateRegion(req.user!.id, req.body || {}));
+  }));
+
+  workerRouter.put('/worker/prefs', asyncHandler(async (req, res) => {
+    ok(res, await workerService.updatePrefs(req.user!.id, req.body || {}));
+  }));
+
   walletRouter.get('/wallet', asyncHandler(async (req, res) => {
     ok(res, await walletService.wallet(req.user!.id));
   }));

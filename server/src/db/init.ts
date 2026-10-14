@@ -210,6 +210,95 @@ async function main() {
   `);
   console.log('[init] posts / post_likes 表就绪');
 
+  // ---------- 012/013/015 存量升级（幂等） ----------
+  // 类目大类聚合列
+  const catCols = (await conn.query<RowDataPacket[]>(
+    `SELECT COLUMN_NAME FROM information_schema.COLUMNS
+     WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'service_categories'`,
+    [database],
+  ))[0].map((c) => c.COLUMN_NAME as string);
+  if (!catCols.includes('cat_group')) {
+    await conn.query(`ALTER TABLE service_categories ADD COLUMN cat_group VARCHAR(16) NOT NULL DEFAULT 'home' COMMENT '大类聚合 home 家政 / drone 无人机作业' AFTER status`);
+    console.log('[init] service_categories 增加 cat_group');
+  }
+
+  // 用户档案/实名列（docs/changes/015）
+  const profileUserCols = (await conn.query<RowDataPacket[]>(
+    `SELECT COLUMN_NAME FROM information_schema.COLUMNS
+     WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'users'`,
+    [database],
+  ))[0].map((c) => c.COLUMN_NAME as string);  const userColAdds: Array<[string, string]> = [
+    ['real_name', `ALTER TABLE users ADD COLUMN real_name VARCHAR(50) NOT NULL DEFAULT '' COMMENT '实名姓名' AFTER avatar`],
+    ['id_card', `ALTER TABLE users ADD COLUMN id_card VARCHAR(20) NOT NULL DEFAULT '' COMMENT '实名身份证号' AFTER real_name`],
+    ['real_name_status', `ALTER TABLE users ADD COLUMN real_name_status VARCHAR(12) NOT NULL DEFAULT 'none' COMMENT '实名状态 none/pending/approved/rejected' AFTER id_card`],
+    ['bio', `ALTER TABLE users ADD COLUMN bio VARCHAR(300) NOT NULL DEFAULT '' COMMENT '服务介绍（服务主页档案）' AFTER real_name_status`],
+    ['tags', `ALTER TABLE users ADD COLUMN tags VARCHAR(200) NOT NULL DEFAULT '' COMMENT '能力标签，逗号分隔' AFTER bio`],
+    ['real_name_reason', `ALTER TABLE users ADD COLUMN real_name_reason VARCHAR(255) NOT NULL DEFAULT '' COMMENT '实名驳回原因' AFTER real_name_status`],
+  ];
+  for (const [name, ddl] of userColAdds) {
+    if (!profileUserCols.includes(name)) {
+      await conn.query(ddl);
+      console.log(`[init] users 增加 ${name}`);
+    }
+  }
+
+  // 师傅档案：需求偏好（关注作业类型，docs/changes/015）
+  const profileWorkerCols = (await conn.query<RowDataPacket[]>(
+    `SELECT COLUMN_NAME FROM information_schema.COLUMNS
+     WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'workers'`,
+    [database],
+  ))[0].map((c) => c.COLUMN_NAME as string);
+  if (!profileWorkerCols.includes('pref_categories')) {
+    await conn.query(`ALTER TABLE workers ADD COLUMN pref_categories VARCHAR(200) NOT NULL DEFAULT '' COMMENT '需求偏好：关注类目id逗号分隔' AFTER skills`);
+    console.log('[init] workers 增加 pref_categories');
+  }
+
+  // 平台规则表（docs/changes/013）
+  await conn.query(`
+    CREATE TABLE IF NOT EXISTS platform_rules (
+      id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+      category VARCHAR(20) NOT NULL DEFAULT 'general' COMMENT 'general 总则 / publish 发单 / accept 接单 / reward 赏罚',
+      title VARCHAR(100) NOT NULL,
+      content TEXT NOT NULL,
+      is_default TINYINT NOT NULL DEFAULT 0 COMMENT '默认规则（全表唯一兜底展示）',
+      status VARCHAR(12) NOT NULL DEFAULT 'pending' COMMENT 'pending 待审 / approved 已生效 / rejected 已驳回',
+      reject_reason VARCHAR(255) NOT NULL DEFAULT '',
+      created_by INT UNSIGNED NOT NULL DEFAULT 0 COMMENT '发布人 users.id',
+      audit_at DATETIME NULL,
+      created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      KEY idx_status (status, category)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+  `);
+  console.log('[init] platform_rules 表就绪');
+
+  // 服务主页档案：作业设备 + 服务资质（docs/changes/015）
+  await conn.query(`
+    CREATE TABLE IF NOT EXISTS worker_devices (
+      id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+      user_id INT UNSIGNED NOT NULL,
+      brand VARCHAR(50) NOT NULL DEFAULT '' COMMENT '品牌',
+      model VARCHAR(50) NOT NULL DEFAULT '' COMMENT '型号',
+      max_load VARCHAR(20) NOT NULL DEFAULT '' COMMENT '最大载重（公斤）',
+      max_range VARCHAR(20) NOT NULL DEFAULT '' COMMENT '最大飞行距离（公里）',
+      remark VARCHAR(255) NOT NULL DEFAULT '' COMMENT '备注（数量/挂载/时长/保险/场景）',
+      created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      KEY idx_user (user_id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+  `);
+  await conn.query(`
+    CREATE TABLE IF NOT EXISTS worker_credentials (
+      id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+      user_id INT UNSIGNED NOT NULL,
+      ctype VARCHAR(30) NOT NULL DEFAULT '' COMMENT '资质类型 CAAC/UTC/运营合格证/营业执照/其他',
+      title VARCHAR(100) NOT NULL DEFAULT '' COMMENT '资质名称/编号',
+      image VARCHAR(255) NOT NULL DEFAULT '' COMMENT '证书照片 URL',
+      created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      KEY idx_user (user_id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+  `);
+  console.log('[init] worker_devices / worker_credentials 表就绪');
+
   const [tables] = await conn.query<RowDataPacket[]>('SHOW TABLES');
   console.log('[init] 当前表：', tables.map((row) => Object.values(row)[0]).join(', '));
   await conn.end();

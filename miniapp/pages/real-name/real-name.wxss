@@ -1,0 +1,35 @@
+/* pages/real-name —— 实名认证 */
+.ph { color: #b6bbc6; }
+
+.rn__hero {
+  margin: 24rpx;
+  padding: 44rpx 32rpx;
+  text-align: center;
+  background: linear-gradient(135deg, #fff3ec, #ffe8dd);
+  border-radius: 20rpx;
+}
+
+.rn__hero-icon { font-size: 72rpx; }
+.rn__hero-title { margin-top: 16rpx; font-size: 34rpx; font-weight: 700; }
+.rn__hero-desc { margin-top: 10rpx; font-size: 25rpx; color: #8a4a2a; line-height: 1.6; }
+
+.rn__form { margin: 0 24rpx; }
+
+.rn__form .form-item__input {
+  width: 100%;
+  height: 80rpx;
+  font-size: 28rpx;
+  color: #222;
+}
+
+.rn__submit { margin: 32rpx 24rpx; width: calc(100% - 48rpx); }
+
+.rn__state {
+  margin: 40rpx 24rpx 0;
+  padding: 56rpx 32rpx;
+  text-align: center;
+}
+
+.rn__state-icon { font-size: 80rpx; }
+.rn__state-title { margin-top: 18rpx; font-size: 34rpx; font-weight: 700; }
+.rn__state-desc { margin-top: 12rpx; font-size: 26rpx; color: #5b6172; line-height: 1.6; }

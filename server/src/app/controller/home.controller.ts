@@ -16,6 +16,7 @@ function mapCategory(r: CategoryRow) {
     description: r.description,
     sort: r.sort,
     status: r.status,
+    group: r.group || 'home',
   };
 }
 

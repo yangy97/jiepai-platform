@@ -1,8 +1,24 @@
-<!-- components/subscribe-guide —— 订阅消息授权引导（docs/changes/008） -->
+<!-- components/subscribe-guide —— 订阅消息授权引导（docs/changes/008 · 011） -->
 <block wx:if="{{visible}}">
 
+  <!-- 卡片模式（docs/changes/011，55飞手同款）：未开启时常驻，关闭后下次进入仍显示 -->
+  <view wx:if="{{mode === 'card'}}" class="sg-card">
+    <view class="sg-card__close" catchtap="onClose">✕</view>
+    <view class="sg-card__head">
+      <view class="sg-card__bell">🔔</view>
+      <view class="sg-card__info">
+        <view class="sg-card__title">开启消息通知</view>
+        <view class="sg-card__desc">重要消息及时提醒，接单快人一步！</view>
+      </view>
+    </view>
+    <view class="sg-card__ops">
+      <view class="sg-card__btn sg-card__btn--ghost" catchtap="onClose">暂不开启</view>
+      <view class="sg-card__btn sg-card__btn--main {{acting ? 'is-acting' : ''}}" catchtap="onEnable">立即开启</view>
+    </view>
+  </view>
+
   <!-- 横幅模式：常驻引导（授权成功后页面隐藏） -->
-  <view wx:if="{{mode === 'bar'}}" class="sg-bar">
+  <view wx:elif="{{mode === 'bar'}}" class="sg-bar">
     <text class="sg-bar__text">🔔 开启微信通知，派单 / 完工 / 退款实时提醒</text>
     <view class="sg-bar__btn {{acting ? 'is-acting' : ''}}" bindtap="onEnable">立即开启</view>
   </view>
