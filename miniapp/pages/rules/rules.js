@@ -7,17 +7,18 @@
 const { get } = require('../../utils/request');
 
 const CATS = [
-  { key: '', name: '全部' },
-  { key: 'general', name: '平台总则' },
-  { key: 'publish', name: '发单规则' },
-  { key: 'accept', name: '接单规则' },
-  { key: 'reward', name: '赏罚规则' }
+  { key: '', name: '全部', short: '全' },
+  { key: 'general', name: '平台总则', short: '总' },
+  { key: 'publish', name: '发单规则', short: '发' },
+  { key: 'accept', name: '接单规则', short: '接' },
+  { key: 'reward', name: '赏罚规则', short: '赏' }
 ];
 
 Page({
   data: {
     cats: CATS,
     cat: '',
+    catName: '全部规则',
     loading: true,
     rules: [],      // 当前分类过滤后
     all: [],        // 全量
@@ -50,7 +51,11 @@ Page({
 
   applyCat() {
     const { all, cat } = this.data;
-    this.setData({ rules: cat ? all.filter((r) => r.category === cat) : all });
+    const rules = cat ? all.filter((r) => r.category === cat) : all;
+    const current = CATS.find((item) => item.key === cat);
+    const expanded = Object.assign({}, this.data.expanded);
+    if (rules.length && !rules.some((item) => expanded[item.id])) expanded[rules[0].id] = true;
+    this.setData({ rules, catName: current ? current.name : '全部规则', expanded });
   },
 
   toggle(e) {

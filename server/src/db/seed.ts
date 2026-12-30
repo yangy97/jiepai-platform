@@ -9,6 +9,13 @@ import { genOrderNo } from '../util/orderNo';
 
 const force = process.argv.includes('--force');
 
+/** 运营后台演示账号：超级管理员 + 普通管理员（docs/changes/029） */
+const DEMO_ADMINS: Array<[string, string, string, string]> = [
+  ['13900000000', '超级管理员 · 小张', 'super_admin', ''],
+  ['13900000010', '运营 · 小李', 'admin', 'dashboard,orders,workers,customers,posts'],
+  ['13900000011', '运营 · 受限体验', 'admin', 'dashboard,orders,posts'],
+];
+
 /** 类目：name, icon, min_price, unit, description, sort, group（home 家政 / drone 无人机作业，docs/changes/012） */
 const CATEGORIES: Array<[string, string, number, string, string, number, string]> = [
   ['家电清洗', '🧹', 89, '次', '油烟机、空调、洗衣机深度清洗消毒', 98, 'home'],
@@ -50,6 +57,7 @@ const WORKERS: Array<[string, string, string, number[], number, number, string, 
   ['13800000012', '赵师傅', '宝安区 / 龙华区', [1, 3, 6], 6, 4.8, 'approved', '水电维修专业户，随叫随到，明码标价不加价。'],
   ['13800000013', '孙志强', '罗湖区 / 福田区', [2, 7], 3, 4.7, 'pending', '家具安装拆装五年经验，自带全套工具。'],
   ['13800000014', '周敏', '南山区', [4, 5], 4, 4.9, 'approved', '开荒保洁团队负责人，注重细节与环保耗材。'],
+  ['13800000015', '待审核师傅', '龙岗区 / 坪山区', [1, 3], 2, 4.6, 'pending', '水电维修两年经验，用于演示师傅入驻审核流程。'],
 ];
 
 /** 地址：address, lng, lat */
@@ -96,6 +104,70 @@ function dt(hoursAgo: number): string {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
 }
 
+/** 幂等补齐运营账号；已有 13900000000 自动升级为超级管理员 */
+async function ensureAdminAccounts(conn: PoolConnection): Promise<void> {
+  for (const [phone, name, role, adminPages] of DEMO_ADMINS) {
+    const [[exists]] = await conn.query<RowDataPacket[]>('SELECT id, role, admin_pages FROM users WHERE phone = ? LIMIT 1', [phone]);
+    if (!exists) {
+      await conn.query<ResultSetHeader>(
+        'INSERT INTO users (phone, password, name, avatar, role, admin_pages) VALUES (?,?,?,?,?,?)',
+        [phone, bcrypt.hashSync('admin123', 10), name, '', role, adminPages],
+      );
+    } else if (exists.role !== role || exists.admin_pages !== adminPages) {
+      await conn.query('UPDATE users SET name = ?, role = ?, admin_pages = ? WHERE id = ?', [name, role, adminPages, exists.id]);
+    }
+  }
+}
+
+/** 幂等补齐小程序端演示账号与师傅档案（docs/changes/030） */
+async function ensureClientDemoAccounts(conn: PoolConnection): Promise<void> {
+  const categoryIds = await categoryIdsByIndex(conn);
+  for (const [phone, name] of CUSTOMERS) {
+    const [[exists]] = await conn.query<RowDataPacket[]>('SELECT id, name FROM users WHERE phone = ? LIMIT 1', [phone]);
+    if (!exists) {
+      await conn.query<ResultSetHeader>(
+        'INSERT INTO users (phone, password, name, avatar, role) VALUES (?,?,?,?,?)',
+        [phone, bcrypt.hashSync('123456', 10), name, '', 'customer'],
+      );
+    } else if (exists.name !== name) {
+      await conn.query('UPDATE users SET name = ? WHERE id = ?', [name, exists.id]);
+    }
+  }
+
+  for (let i = 0; i < WORKERS.length; i++) {
+    const [phone, name, region, skills, years, rating, status, bio] = WORKERS[i];
+    const [[user]] = await conn.query<RowDataPacket[]>('SELECT id FROM users WHERE phone = ? LIMIT 1', [phone]);
+    let userId = user ? Number(user.id) : 0;
+    if (!userId) {
+      const [inserted] = await conn.query<ResultSetHeader>(
+        'INSERT INTO users (phone, password, name, avatar, role) VALUES (?,?,?,?,?)',
+        [phone, bcrypt.hashSync('123456', 10), name, '', 'worker'],
+      );
+      userId = inserted.insertId;
+    }
+    const skillsCsv = skills.map((index) => categoryIds[index]).filter(Boolean).join(',');
+    const [[worker]] = await conn.query<RowDataPacket[]>('SELECT id FROM workers WHERE user_id = ? LIMIT 1', [userId]);
+    if (!worker) {
+      await conn.query<ResultSetHeader>(
+        `INSERT INTO workers (user_id, real_name, id_card, region, skills, years, bio, rating, status, audited_at)
+         VALUES (?,?,?,?,?,?,?,?,?,${status === 'pending' ? 'NULL' : '?'})`,
+        status === 'pending'
+          ? [userId, name, `440301199${String(1000000 + i)}`, region, skillsCsv, years, bio, rating, status]
+          : [userId, name, `440301199${String(1000000 + i)}`, region, skillsCsv, years, bio, rating, status, dt(24 * 30)],
+      );
+    } else {
+      await conn.query(
+        `UPDATE workers SET real_name = ?, id_card = ?, region = ?, skills = ?, years = ?, bio = ?, rating = ?, status = ?, audited_at = ${status === 'pending' ? 'NULL' : '?'} WHERE id = ?`,
+        status === 'pending'
+          ? [name, `440301199${String(1000000 + i)}`, region, skillsCsv, years, bio, rating, status, worker.id]
+          : [name, `440301199${String(1000000 + i)}`, region, skillsCsv, years, bio, rating, status, dt(24 * 30), worker.id],
+      );
+    }
+    const [[wallet]] = await conn.query<RowDataPacket[]>('SELECT id FROM wallets WHERE user_id = ? LIMIT 1', [userId]);
+    if (!wallet) await conn.query('INSERT INTO wallets (user_id) VALUES (?)', [userId]);
+  }
+}
+
 /** 幂等补齐服务类目：按 name 去重，缺哪个补哪个（用于已有环境升级） */
 async function ensureCategories(conn: PoolConnection): Promise<number> {
   const [exist] = await conn.query<RowDataPacket[]>('SELECT name FROM service_categories');
@@ -128,6 +200,44 @@ async function ensureRules(conn: PoolConnection): Promise<number> {
     await conn.query(
       'INSERT INTO platform_rules (category, title, content, is_default, status) VALUES (?,?,?,?,\'approved\')',
       [category, title, content, isDefault],
+    );
+    added += 1;
+  }
+  return added;
+}
+
+/** 圈子演示帖：复用现有 posts 表，按文案幂等补齐（docs/changes/017） */
+const CIRCLE_DEMO: Array<{
+  phone: string; content: string; location: string; tags: string; likes: number; hoursAgo: number;
+  image?: string; mediaType?: 'image' | 'video'; video?: string;
+}> = [
+  { phone: '13800000011', content: '今天完成一片 380 亩水稻田的植保作业，风力和湿度都合适，喷洒均匀，客户现场验收通过。', location: '广东深圳', tags: '植保,飞防,实战作业', likes: 28, hoursAgo: 2, image: 'demo-circle-1.png' },
+  { phone: '13800000012', content: '山区地形测绘项目收工，正射影像和三维模型都已交付。复杂地貌下航线规划很重要。', location: '广东惠州', tags: '测绘,航拍,地形建模', likes: 19, hoursAgo: 5, image: 'demo-circle-2.png' },
+  { phone: '13800000014', content: '工地建材吊运，全程双人协同、设置安全警戒区，顺利完成 12 趟高空转运。', location: '广东东莞', tags: '吊运,重载,安全作业', likes: 36, hoursAgo: 9, image: 'demo-circle-3.png' },
+  { phone: '13800000011', content: '输电线路例行巡检，重点检查绝缘子和金具连接点，发现 2 处隐患已同步反馈。', location: '广东广州', tags: '电力巡检,隐患排查', likes: 24, hoursAgo: 14, image: 'demo-circle-4.png' },
+  { phone: '13800000012', content: '海岸线航拍素材出炉，换个角度看城市海岸，画面稳定性和色彩表现都很满意。', location: '广东珠海', tags: '航拍,海岸,影视素材', likes: 41, hoursAgo: 20, image: 'demo-circle-5.png' },
+  { phone: '13800000014', content: '傍晚作业前做好最后检查：电池、桨叶、链路、避障一个都不能少。安全永远是第一位的。', location: '广东中山', tags: '无人机,作业安全,日常检查', likes: 17, hoursAgo: 28, image: 'demo-circle-6.png' },
+  { phone: '13800000012', content: '植保作业现场视频：航线规划、定高巡航和喷洒作业全流程记录，作业前请务必检查空域与天气。', location: '广东江门', tags: '植保,视频,作业记录', likes: 33, hoursAgo: 1, mediaType: 'video', video: 'demo-circle-video.mp4' },
+];
+
+async function ensureCircleDemo(conn: PoolConnection): Promise<number> {
+  let added = 0;
+  for (let i = 0; i < CIRCLE_DEMO.length; i++) {
+    const item = CIRCLE_DEMO[i];
+    const [exists] = await conn.query<RowDataPacket[]>('SELECT id FROM posts WHERE content = ? LIMIT 1', [item.content]);
+    if (exists.length) continue;
+    const [[user]] = await conn.query<RowDataPacket[]>('SELECT id, avatar FROM users WHERE phone = ? LIMIT 1', [item.phone]);
+    if (!user) continue;
+    const avatar = `/uploads/avatar/demo-worker-${(i % 4) + 1}.png`;
+    if (!user.avatar) await conn.query('UPDATE users SET avatar = ? WHERE id = ?', [avatar, user.id]);
+    const time = dt(item.hoursAgo);
+    const mediaType = item.mediaType || 'image';
+    const images = mediaType === 'image' && item.image ? JSON.stringify([`/uploads/media/${item.image}`]) : JSON.stringify([]);
+    const video = mediaType === 'video' && item.video ? `/uploads/media/${item.video}` : '';
+    await conn.query<ResultSetHeader>(
+      `INSERT INTO posts (user_id, content, media_type, images, video, location, tags, status, audit_at, likes_count, created_at, updated_at)
+       VALUES (?,?,?,?,?,?,?,'approved',?,?,?,?)`,
+      [user.id, item.content, mediaType, images, video, item.location, item.tags, time, item.likes, time, time],
     );
     added += 1;
   }
@@ -211,15 +321,18 @@ async function main() {
   try {
     const [[{ c }]] = await conn.query<RowDataPacket[]>('SELECT COUNT(*) AS c FROM users');
     if (c > 0 && !force) {
+      await ensureAdminAccounts(conn);
       const added = await ensureCategories(conn);
+      await ensureClientDemoAccounts(conn);
       const rules = await ensureRules(conn);
+      const circle = await ensureCircleDemo(conn);
       await ensureHourlyDemo(conn); // 阶段二：补 hourly 演示单（幂等）
-      console.log(`[seed] 已有数据，跳过全量初始化；本次补入服务类目 ${added} 个、默认规则 ${rules} 条（共 ${CATEGORIES.length} 个内置类型）`);
+      console.log(`[seed] 已有数据，跳过全量初始化；本次补入服务类目 ${added} 个、默认规则 ${rules} 条、圈子演示帖 ${circle} 条（共 ${CATEGORIES.length} 个内置类型）`);
       return;
     }
     if (force) {
       await conn.query('SET FOREIGN_KEY_CHECKS=0');
-      for (const t of ['wallet_logs', 'wallets', 'order_logs', 'orders', 'workers', 'service_categories', 'users']) {
+      for (const t of ['post_likes', 'posts', 'wallet_logs', 'wallets', 'order_logs', 'orders', 'workers', 'service_categories', 'users']) {
         await conn.query(`TRUNCATE TABLE \`${t}\``);
       }
       await conn.query('SET FOREIGN_KEY_CHECKS=1');
@@ -230,15 +343,17 @@ async function main() {
 
     // ---------- 账号 ----------
     const hash = (pwd: string) => bcrypt.hashSync(pwd, 10);
-    const insertUser = async (phone: string, name: string, role: string, pwd: string) => {
+    const insertUser = async (phone: string, name: string, role: string, pwd: string, adminPages = '') => {
       const [r] = await conn.query<ResultSetHeader>(
-        'INSERT INTO users (phone, password, name, avatar, role) VALUES (?,?,?,?,?)',
-        [phone, hash(pwd), name, '', role],
+        'INSERT INTO users (phone, password, name, avatar, role, admin_pages) VALUES (?,?,?,?,?,?)',
+        [phone, hash(pwd), name, '', role, adminPages],
       );
       return r.insertId;
     };
 
-    const adminId = await insertUser('13900000000', '运营 · 小张', 'admin', 'admin123');
+    const adminId = await insertUser('13900000000', '超级管理员 · 小张', 'super_admin', 'admin123');
+    await insertUser('13900000010', '运营 · 小李', 'admin', 'admin123', 'dashboard,orders,workers,customers,posts');
+    await insertUser('13900000011', '运营 · 受限体验', 'admin', 'admin123', 'dashboard,orders,posts');
     const customerIds: number[] = [];
     for (const [phone, name] of CUSTOMERS) {
       customerIds.push(await insertUser(phone, name, 'customer', '123456'));
@@ -353,14 +468,18 @@ async function main() {
 
     // 阶段二：补 1 条 hourly 演示单（幂等，已有则跳过）
     await ensureHourlyDemo(conn);
+    await ensureCircleDemo(conn);
 
     await conn.commit();
     console.log('[seed] 种子数据写入完成：', {
       admin: '13900000000 / admin123',
+      superAdmin: '13900000000 / admin123',
+      normalAdmin: '13900000010 / admin123',
       customers: CUSTOMERS.map((c) => c[0]).join(', '),
       workers: WORKERS.map((w) => w[0]).join(', '),
       orders: ORDER_TPL.length,
       categories: CATEGORIES.length,
+      circlePosts: CIRCLE_DEMO.length,
     });
   } catch (err) {
     await conn.rollback();

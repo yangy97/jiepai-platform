@@ -28,8 +28,15 @@
       </ElForm>
 
       <div class="login-tip">
-        <span>演示账号：13900000000 / admin123</span>
-        <ElButton link type="primary" size="small" @click="fillDemo">一键填充</ElButton>
+        <span>超级管理员：13900000000 / admin123</span>
+        <span>普通管理员：13900000010 / admin123</span>
+        <span>受限体验管理员：13900000011 / admin123</span>
+        <div class="login-demo-actions">
+          <ElButton link type="primary" size="small" @click="fillDemo('super_admin')">填充超级管理员</ElButton>
+          <ElButton link type="primary" size="small" @click="fillDemo('admin')">填充普通管理员</ElButton>
+          <ElButton link type="primary" size="small" @click="fillDemo('limited')">填充受限体验</ElButton>
+        </div>
+        <span>客户 / 师傅账号请在小程序端登录体验</span>
       </div>
     </div>
   </div>
@@ -66,8 +73,8 @@ const rules: FormRules = {
 }
 
 /** 一键填充演示账号 */
-function fillDemo() {
-  form.phone = '13900000000'
+function fillDemo(role: 'super_admin' | 'admin' | 'limited') {
+  form.phone = role === 'super_admin' ? '13900000000' : role === 'limited' ? '13900000011' : '13900000010'
   form.password = 'admin123'
 }
 
@@ -80,7 +87,7 @@ async function handleSubmit() {
     try {
       await userStore.login(form.phone, form.password)
       // 仅允许运营角色进入管理端
-      if (userStore.user?.role !== 'admin') {
+      if (userStore.user?.role !== 'admin' && userStore.user?.role !== 'super_admin') {
         ElMessage.error('该账号无管理端权限')
         userStore.logout()
         return
@@ -98,5 +105,19 @@ async function handleSubmit() {
 <style scoped>
 .login-btn {
   width: 100%;
+}
+.login-tip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-top: 16px;
+  color: #909399;
+  font-size: 12px;
+}
+.login-demo-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
 }
 </style>

@@ -1,18 +1,45 @@
 /* pages/mine/mine.wxss —— 我的 */
 
+.mine {
+  padding-top: 20rpx;
+}
+
 .mine__head {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
-  padding: 56rpx 40rpx 48rpx;
-  background: linear-gradient(135deg, #ff8a5c, #ff6a3d);
+  margin: 0 24rpx;
+  padding: 36rpx 28rpx 56rpx;
+  background: linear-gradient(135deg, #5b8cff, #2f6fed);
+  border-radius: 28rpx;
   color: #ffffff;
+  box-shadow: 0 14rpx 32rpx rgba(47, 111, 237, 0.2);
+}
+.mine__head-deco {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  pointer-events: none;
+}
+.mine__head-deco--1 {
+  width: 260rpx;
+  height: 260rpx;
+  right: -90rpx;
+  top: -120rpx;
+}
+.mine__head-deco--2 {
+  width: 160rpx;
+  height: 160rpx;
+  left: -70rpx;
+  bottom: -90rpx;
 }
 .mine__avatar {
-  width: 116rpx;
-  height: 116rpx;
+  width: 124rpx;
+  height: 124rpx;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.92);
-  color: #ff6a3d;
+  color: #2f6fed;
   font-size: 48rpx;
   font-weight: 800;
   display: flex;
@@ -20,6 +47,8 @@
   justify-content: center;
   margin-right: 26rpx;
   flex-shrink: 0;
+  border: 4rpx solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 10rpx 24rpx rgba(29, 78, 216, 0.22);
 }
 .mine__avatar--empty {
   font-size: 52rpx;
@@ -27,8 +56,8 @@
 /* 头像选择按钮（open-type="chooseAvatar"，覆盖原头像位） */
 .mine__avatar-btn {
   position: relative;
-  width: 116rpx;
-  height: 116rpx;
+  width: 124rpx;
+  height: 124rpx;
   margin: 0 26rpx 0 0;
   padding: 0;
   background: transparent;
@@ -46,11 +75,12 @@
 }
 .mine__avatar-img {
   display: block;
-  width: 116rpx;
-  height: 116rpx;
+  width: 124rpx;
+  height: 124rpx;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.92);
   box-shadow: 0 0 0 4rpx rgba(255, 255, 255, 0.55);
+  border: 4rpx solid rgba(255, 255, 255, 0.72);
 }
 /* 头像右下角「更换」小圆点（docs/changes/009：原文字 pill 收敛为角标） */
 .mine__avatar-dot {
@@ -62,7 +92,7 @@
   line-height: 34rpx;
   text-align: center;
   background: #ffffff;
-  color: #ff6a3d;
+  color: #2f6fed;
   font-size: 20rpx;
   font-weight: 700;
   border-radius: 50%;
@@ -78,9 +108,11 @@
 .mine__name-row {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 10rpx;
 }
 .mine__name {
-  font-size: 36rpx;
+  font-size: 38rpx;
   font-weight: 800;
   max-width: 340rpx;
   overflow: hidden;
@@ -147,7 +179,7 @@
   line-height: 1.2;
 }
 .mine__wallet-btn {
-  background: #ff6a3d;
+  background: #2f6fed;
   color: #ffffff;
   font-size: 24rpx;
   border-radius: 30rpx;
@@ -189,7 +221,7 @@
   color: #1f2430;
 }
 .mine__stat-val--hl {
-  color: #ff6a3d;
+  color: #2f6fed;
 }
 .mine__stat-label {
   font-size: 22rpx;
@@ -209,7 +241,7 @@
 .mine__cust-val {
   font-size: 40rpx;
   font-weight: 800;
-  color: #ff6a3d;
+  color: #2f6fed;
 }
 .mine__cust-label {
   font-size: 23rpx;
@@ -242,7 +274,7 @@
   margin-right: 20rpx;
   flex-shrink: 0;
 }
-.mine__menu-icon--msg { background: #fff1eb; color: #ff6a3d; }
+.mine__menu-icon--msg { background: #eef4ff; color: #2f6fed; }
 .mine__menu-icon--cert { background: #eef3ff; color: #3b6ef5; }
 .mine__menu-icon--wallet { background: #fff7e0; color: #f59e0b; }
 .mine__menu-icon--join { background: #eefbf3; color: #12b76a; }
@@ -293,7 +325,7 @@
   line-height: 120rpx;
   margin: 0 auto;
   border-radius: 34rpx;
-  background: linear-gradient(135deg, #ff8a5c, #ff6a3d);
+  background: linear-gradient(135deg, #5b8cff, #2f6fed);
   color: #ffffff;
   font-size: 40rpx;
   font-weight: 800;
@@ -338,40 +370,63 @@
   line-height: 36rpx;
   text-align: center;
   font-size: 28rpx;
-  color: #ff6a3d;
+  color: #2f6fed;
   background: #ffffff;
   border-radius: 50%;
   box-shadow: 0 4rpx 10rpx rgba(31, 36, 48, 0.18);
 }
 
 .mine__rn {
-  margin-left: 16rpx;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36rpx;
   background: rgba(255, 255, 255, 0.25);
-  border-radius: 20rpx;
-  font-size: 22rpx;
+  border-radius: 999rpx;
+  font-size: 19rpx;
   font-weight: 600;
-  padding: 4rpx 18rpx;
+  padding: 0 12rpx;
+  line-height: 1;
+  white-space: nowrap;
   flex-shrink: 0;
 }
 
 .mine__rn.is-ok {
-  background: #087b4b;
+  background: #ffffff;
+  color: #0f9d58;
 }
 
-.mine__score {
-  margin-top: 12rpx;
-  font-size: 24rpx;
-  opacity: 0.95;
+.mine__score-pill {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 16rpx;
+  padding: 8rpx 16rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 22rpx;
+}
+.mine__score-label { opacity: 0.82; }
+.mine__score-value {
+  margin-left: 10rpx;
+  font-size: 25rpx;
+  font-weight: 800;
+}
+.mine__score-action {
+  margin-left: 12rpx;
+  padding-left: 12rpx;
+  border-left: 2rpx solid rgba(255, 255, 255, 0.28);
+  opacity: 0.9;
 }
 
 .mine__bell {
   position: relative;
-  width: 76rpx;
-  height: 76rpx;
+  width: 80rpx;
+  height: 80rpx;
   display: flex;
   align-items: center;
   justify-content: center;
   background: rgba(255, 255, 255, 0.22);
+  border: 2rpx solid rgba(255, 255, 255, 0.2);
   border-radius: 50%;
   flex-shrink: 0;
 }
@@ -394,7 +449,7 @@
   font-weight: 700;
   color: #ffffff;
   background: #e5484d;
-  border: 3rpx solid #ff7a52;
+  border: 3rpx solid #2f6fed;
   border-radius: 999rpx;
 }
 
@@ -406,11 +461,11 @@
   align-items: center;
   justify-content: space-between;
   gap: 16rpx;
-  margin: -36rpx 24rpx 20rpx;
-  padding: 26rpx 28rpx;
+  margin: -46rpx 24rpx 20rpx;
+  padding: 28rpx;
   background: #ffffff;
-  border-radius: 20rpx;
-  box-shadow: 0 10rpx 30rpx rgba(31, 36, 48, 0.1);
+  border-radius: 24rpx;
+  box-shadow: 0 14rpx 36rpx rgba(31, 36, 48, 0.1);
 }
 
 .mine__idcard-left {
@@ -422,11 +477,9 @@
 .mine__idcard-icon {
   width: 84rpx;
   height: 84rpx;
-  line-height: 84rpx;
-  text-align: center;
-  font-size: 42rpx;
-  background: linear-gradient(135deg, #fff3ec, #ffe4d6);
-  border-radius: 18rpx;
+  padding: 8rpx;
+  background: #eef4ff;
+  border-radius: 20rpx;
   flex-shrink: 0;
 }
 
@@ -462,9 +515,9 @@
   font-size: 25rpx;
   font-weight: 700;
   color: #ffffff;
-  background: linear-gradient(90deg, #ff8a5c, #ff5a2b);
+  background: linear-gradient(90deg, #5b8cff, #2f6fed);
   border-radius: 999rpx;
-  box-shadow: 0 6rpx 16rpx rgba(255, 90, 43, 0.28);
+  box-shadow: 0 8rpx 18rpx rgba(47, 111, 237, 0.26);
 }
 
 .mine__switch {
@@ -476,9 +529,10 @@
 .mine__grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 26rpx 8rpx;
+  gap: 30rpx 8rpx;
   margin: 0 24rpx 20rpx;
-  padding: 30rpx 16rpx;
+  padding: 34rpx 12rpx;
+  border-radius: 22rpx;
 }
 
 .mine__grid-item {
@@ -491,23 +545,35 @@
 .mine__grid-icon {
   width: 88rpx;
   height: 88rpx;
-  line-height: 88rpx;
-  text-align: center;
-  font-size: 42rpx;
   border-radius: 22rpx;
-  background: #f1f2f4;
 }
 
-.mine__grid-icon--home { background: #fff0e9; }
-.mine__grid-icon--device { background: #eef4ff; }
-.mine__grid-icon--cert { background: #fdf6e7; }
-.mine__grid-icon--region { background: #eafaf1; }
-.mine__grid-icon--pref { background: #f4f0ff; }
-.mine__grid-icon--rn { background: #f1f2f4; }
-
 .mine__grid-text {
-  font-size: 24rpx;
+  font-size: 25rpx;
   color: #4a5060;
+}
+
+.mine__section-label {
+  margin: 28rpx 32rpx 12rpx;
+  color: #8a90a0;
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
+.mine__cust {
+  margin: 0 24rpx 20rpx;
+  padding: 30rpx 12rpx;
+  border-radius: 22rpx;
+  box-shadow: 0 10rpx 28rpx rgba(31, 36, 48, 0.06);
+}
+.mine__cust-val {
+  font-size: 42rpx;
+  line-height: 56rpx;
+}
+.mine__cust-icon {
+  width: 56rpx;
+  height: 56rpx;
+  margin: 0 auto;
 }
 
 /* 菜单新图标 */

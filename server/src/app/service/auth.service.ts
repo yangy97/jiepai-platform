@@ -9,6 +9,7 @@ import { badRequest, unauthorized, conflict } from '../../util/response';
 import config from '../../config/config.default';
 import * as wechatpay from './wechatpay';
 import type { UserRole } from '../../types';
+import { parseAdminPages } from '../../constant/admin-page.constant';
 
 export const DEMO_SMS_CODE = '123456';
 
@@ -19,6 +20,7 @@ export interface PublicUser {
   name: string;
   avatar: string;
   role: UserRole;
+  admin_pages: string[];
 }
 
 /** 与迁移前 toPublicUser 行类型兼容（UserRow / User 模型实例均可） */
@@ -28,11 +30,19 @@ interface UserLike {
   name: string;
   avatar: string;
   role: UserRole;
+  admin_pages?: string | null;
 }
 
 function toPublicUser(u: UserLike | null | undefined): PublicUser | null {
   if (!u) return null;
-  return { id: u.id, phone: u.phone, name: u.name, avatar: u.avatar, role: u.role };
+  return {
+    id: u.id,
+    phone: u.phone,
+    name: u.name,
+    avatar: u.avatar,
+    role: u.role,
+    admin_pages: u.role === 'admin' ? parseAdminPages(u.admin_pages) : [],
+  };
 }
 
 export async function smsCode(phone: string) {
@@ -95,10 +105,17 @@ export async function register({ phone, code, password, name, role }: {
 export async function me(userId: number) {
   const user = await User.findOne({
     where: { id: userId },
-    attributes: ['id', 'phone', 'name', 'avatar', 'role', 'status', 'created_at'],
+    attributes: ['id', 'phone', 'name', 'avatar', 'role', 'admin_pages', 'status', 'created_at'],
   });
   if (!user) throw unauthorized();
-  return { user: user.get({ plain: true }) };
+  const plain = user.get({ plain: true }) as unknown as Record<string, any>;
+  return {
+    user: {
+      ...toPublicUser(user),
+      status: plain.status,
+      created_at: plain.created_at,
+    },
+  };
 }
 
 /**

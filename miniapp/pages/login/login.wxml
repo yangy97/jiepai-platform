@@ -46,10 +46,11 @@
     <!-- 演示账号快捷填充 -->
     <view class="login__demo-title">演示账号快捷填充</view>
     <view class="login__demo">
-      <view class="login__demo-btn" data-role="customer" bindtap="fillDemo">👨‍💼 客户演示账号</view>
-      <view class="login__demo-btn" data-role="worker" bindtap="fillDemo">👷 师傅演示账号</view>
+      <view class="login__demo-btn" data-role="customer" bindtap="fillDemo">👨‍💼 客户</view>
+      <view class="login__demo-btn" data-role="worker" bindtap="fillDemo">👷 已认证师傅</view>
+      <view class="login__demo-btn" data-role="pending_worker" bindtap="fillDemo">⏳ 待审核师傅</view>
     </view>
-    <view class="login__demo-tip">客户 13800000001 / 123456　师傅 13800000011 / 123456</view>
+    <view class="login__demo-tip">客户 13800000001　已认证师傅 13800000011　待审核师傅 13800000015　密码均为 123456</view>
   </block>
 
   <!-- ======== 注册表单 ======== -->

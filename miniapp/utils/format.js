@@ -4,6 +4,31 @@
  */
 
 const { STATUS_MAP, PAY_MAP } = require('../constants/index');
+const { BASE_URL } = require('../config');
+
+const LOCAL_DEMO_MEDIA = {
+  '/uploads/media/demo-circle-1.png': '/assets/circle/demo-circle-1.png',
+  '/uploads/media/demo-circle-2.png': '/assets/circle/demo-circle-2.png',
+  '/uploads/media/demo-circle-3.png': '/assets/circle/demo-circle-3.png',
+  '/uploads/media/demo-circle-4.png': '/assets/circle/demo-circle-4.png',
+  '/uploads/media/demo-circle-5.png': '/assets/circle/demo-circle-5.png',
+  '/uploads/media/demo-circle-6.png': '/assets/circle/demo-circle-6.png'
+};
+
+/** 相对媒体路径补全为完整 URL；空值或已为 http(s) 地址时原样返回 */
+function avatarFull(url) {
+  if (!url) return '';
+  const value = String(url);
+  if (/^https?:\/\//i.test(value)) return value;
+  return BASE_URL + (value.charAt(0) === '/' ? value : '/' + value);
+}
+
+/** 媒体地址：演示图片走本地包，其他媒体补全为服务端 URL */
+function mediaFull(url) {
+  if (!url) return '';
+  const value = String(url);
+  return LOCAL_DEMO_MEDIA[value] || avatarFull(value);
+}
 
 /** 取订单状态的中文与样式类 */
 function statusInfo(status) {
@@ -69,6 +94,8 @@ function splitTags(s) {
 module.exports = {
   statusInfo,
   payStatusInfo,
+  avatarFull,
+  mediaFull,
   formatTime,
   formatDate,
   money,

@@ -163,8 +163,8 @@
   padding: 10rpx 18rpx;
 }
 .cp__tag.is-on {
-  background: #fff1eb;
-  color: #ff6a3d;
+  background: #eef4ff;
+  color: #2f6fed;
   font-weight: 600;
 }
 
@@ -187,8 +187,8 @@
   height: 72rpx;
   line-height: 72rpx;
   padding: 0 30rpx;
-  background: #fff1eb;
-  color: #ff6a3d;
+  background: #eef4ff;
+  color: #2f6fed;
   font-size: 25rpx;
   font-weight: 600;
   border-radius: 12rpx;

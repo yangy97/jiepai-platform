@@ -1,43 +1,59 @@
-<!-- pages/profile-region/profile-region.wxml —— 作业地区多选（图9） -->
+<!-- pages/profile-region/profile-region.wxml —— 作业地区多选（最多 5 个） -->
 <view class="page prg">
 
-  <!-- 已选摘要 -->
   <view class="prg__summary">
     <view class="prg__summary-main">
-      <text class="prg__count">已选 {{selected.length}} 个地区</text>
+      <text class="prg__count">已选 <text class="prg__count-num">{{selected.length}}</text>/5 个地区</text>
       <text class="prg__clear" wx:if="{{isWorker && selected.length}}" bindtap="clearAll">清空</text>
     </view>
     <view class="prg__chips" wx:if="{{selected.length}}">
-      <text class="prg__chip" wx:for="{{selected}}" wx:key="*this">{{item}}</text>
+      <view class="prg__chip" wx:for="{{selected}}" wx:key="*this">
+        <text>{{item}}</text>
+        <text class="prg__chip-close" data-city="{{item}}" catchtap="removeRegion">×</text>
+      </view>
     </view>
+    <view class="prg__summary-empty" wx:else>请选择你希望接单的城市，最多 5 个</view>
   </view>
 
   <view class="prg__tip" wx:if="{{!isWorker}}">
-    <text>🔒 服务范围面向接单师傅设置</text>
+    <text>🔒 作业地区面向接单师傅设置</text>
     <text class="prg__tip-btn" bindtap="goWorkerApply">去入驻 ›</text>
   </view>
 
   <view class="loading" wx:if="{{loading}}"><view class="loading__spin"></view>加载中…</view>
 
-  <!-- 省份手风琴 + 城市 chips -->
-  <block wx:else>
-    <view class="prg__prov" wx:for="{{provinces}}" wx:key="name" wx:for-index="idx">
-      <view class="prg__prov-head {{expanded === idx ? 'is-open' : ''}}" data-idx="{{idx}}" bindtap="toggleProv">
-        <text>{{item.name}}</text>
+  <view class="prg__layout" wx:else>
+    <scroll-view class="prg__sidebar" scroll-y>
+      <view class="prg__prov {{activeIndex === index ? 'is-active' : ''}}"
+            wx:for="{{provinces}}" wx:key="name" wx:for-index="index"
+            data-index="{{index}}" bindtap="toggleProv">
+        <text class="prg__prov-name">{{item.name}}</text>
         <text class="prg__prov-arrow">›</text>
       </view>
-      <view class="prg__cities" wx:if="{{expanded === idx}}">
-        <view class="prg__city {{selected.indexOf(item2) > -1 ? 'is-on' : ''}}"
-              wx:for="{{item.cities}}" wx:key="*this" wx:for-item="item2"
-              data-city="{{item2}}" bindtap="toggleCity">{{item2}}</view>
-      </view>
-    </view>
-  </block>
+    </scroll-view>
 
-  <!-- 底部保存 -->
+    <scroll-view class="prg__main" scroll-y>
+      <view class="prg__main-head">
+        <view>
+          <view class="prg__main-title">{{activeProvince.name}}</view>
+          <view class="prg__main-sub">选择具体城市或地区</view>
+        </view>
+        <view class="prg__all {{activeProvince._allSelected ? 'is-on' : ''}}" bindtap="selectAll">全部</view>
+      </view>
+      <view class="prg__cities">
+        <view class="prg__city {{selected.indexOf(item) > -1 ? 'is-on' : ''}}"
+              wx:for="{{activeProvince.cities}}" wx:key="*this" wx:for-item="item"
+              data-city="{{item}}" bindtap="toggleCity">
+          {{selected.indexOf(item) > -1 ? '✓ ' : ''}}{{item}}
+        </view>
+      </view>
+      <view class="prg__main-tip">已选地区会展示在你的服务主页，帮助客户快速判断是否在服务范围内。</view>
+    </scroll-view>
+  </view>
+
   <view class="prg__foot">
     <button class="btn btn--primary btn--block" bindtap="save" disabled="{{saving}}">
-      {{saving ? '保存中…' : isWorker ? '保存服务范围' : '成为师傅后可保存'}}
+      {{saving ? '保存中…' : isWorker ? '保存作业地区' : '成为师傅后可保存'}}
     </button>
   </view>
 </view>

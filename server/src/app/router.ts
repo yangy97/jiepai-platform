@@ -12,7 +12,7 @@ import userController from './controller/user.controller';
 import adminController from './controller/admin.controller';
 import * as payController from './controller/pay.controller';
 import notificationController from './controller/notification.controller';
-import postController from './controller/post.controller';
+import postController, { publicFeed as postPublicFeed, publicDetail as postPublicDetail } from './controller/post.controller';
 import ruleController from './controller/rule.controller';
 
 export default function createRouter(): Router {
@@ -27,6 +27,8 @@ export default function createRouter(): Router {
   // 2. 公开：登录注册 / 首页 / 类目
   authController(router);
   homeController(router);
+  postPublicFeed(router); // 圈子浏览公开，不依赖账号；发布/点赞仍在登录路由
+  postPublicDetail(router); // 详情公开；/posts/mine 显式放行到后续登录路由
 
   // 3. 订单路由需登录（先挂 authRequired，再由 orderController 注册具体路径）
   const orderRouter = express.Router();
@@ -58,10 +60,10 @@ export default function createRouter(): Router {
   ruleController(userRouter);
   router.use(userRouter);
 
-  // 5. 管理端：必须 admin
+  // 5. 管理端：普通管理员 / 超级管理员
   const adminRouter = express.Router();
   adminRouter.use(authRequired);
-  adminRouter.use(requireRole('admin'));
+  adminRouter.use(requireRole('admin', 'super_admin'));
   adminController(adminRouter);
   router.use(adminRouter);
 

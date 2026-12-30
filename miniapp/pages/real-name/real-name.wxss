@@ -5,7 +5,7 @@
   margin: 24rpx;
   padding: 44rpx 32rpx;
   text-align: center;
-  background: linear-gradient(135deg, #fff3ec, #ffe8dd);
+  background: linear-gradient(135deg, #eef4ff, #d8e5ff);
   border-radius: 20rpx;
 }
 

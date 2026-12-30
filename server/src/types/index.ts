@@ -9,7 +9,7 @@ import type { Request } from 'express';
 /* ----------------------------- 枚举 / 字面量类型 ----------------------------- */
 
 /** 账号角色（users.role） */
-export type UserRole = 'admin' | 'customer' | 'worker';
+export type UserRole = 'super_admin' | 'admin' | 'customer' | 'worker';
 
 /** 订单状态（orders.status 枚举，含阶段二的 aborted=中途结束） */
 export type OrderStatus =
@@ -56,6 +56,7 @@ export interface UserRow {
   name: string;
   avatar: string;
   role: UserRole;
+  admin_pages: string;
   status: number;
   openid: string;
   rating: string | number;

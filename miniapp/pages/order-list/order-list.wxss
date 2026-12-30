@@ -1,32 +1,95 @@
-/* pages/order-list/order-list.wxss —— 订单列表 */
-
-.ol__tabs {
-  white-space: nowrap;
-  background: #ffffff;
-  padding: 16rpx 12rpx;
-  position: sticky;
-  top: 0;
-  z-index: 10;
+/* pages/order-list/order-list.wxss —— 订单列表（竖版 Tab） */
+.ol {
   display: flex;
+  height: 100vh;
+  padding-bottom: 0;
+  background: #f5f7fb;
+}
+.ol__layout {
+  display: flex;
+  width: 100%;
+  min-height: 0;
+}
+.ol__sidebar {
+  width: 176rpx;
+  height: 100vh;
+  flex-shrink: 0;
+  background: #ffffff;
+  border-right: 2rpx solid #eef1f6;
 }
 .ol__tab {
-  display: inline-flex;
+  position: relative;
+  display: flex;
   align-items: center;
-  justify-content: center;
-  height: 60rpx;
-  padding: 0 26rpx;
-  margin: 0 8rpx;
-  border-radius: 30rpx;
-  font-size: 26rpx;
+  min-height: 96rpx;
+  padding: 20rpx 18rpx;
   color: #5b6172;
-  background: #f5f6f8;
+  font-size: 25rpx;
+}
+.ol__tab::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 28rpx;
+  bottom: 28rpx;
+  width: 6rpx;
+  border-radius: 0 6rpx 6rpx 0;
+  background: transparent;
 }
 .ol__tab.is-active {
-  background: #ff6a3d;
-  color: #ffffff;
+  background: #eef4ff;
+  color: #2f6fed;
   font-weight: 700;
 }
-
-.ol__list {
-  padding-top: 20rpx;
+.ol__tab.is-active::before { background: #2f6fed; }
+.ol__tab-dot {
+  width: 12rpx;
+  height: 12rpx;
+  margin-right: 12rpx;
+  border-radius: 50%;
+  background: #c7ccd6;
+  flex-shrink: 0;
 }
+.ol__tab.is-active .ol__tab-dot { background: #2f6fed; }
+.ol__tab-dot.is-pending { background: #f08c00; }
+.ol__tab-dot.is-dispatched { background: #2f6fed; }
+.ol__tab-dot.is-accepted { background: #12a05c; }
+.ol__tab-dot.is-working { background: #1677ff; }
+.ol__tab-dot.is-finished { background: #7c4dff; }
+.ol__tab-dot.is-aborted { background: #e8590c; }
+.ol__tab-dot.is-completed { background: #0f9d58; }
+.ol__tab-dot.is-cancelled { background: #8a90a0; }
+.ol__tab-text { white-space: nowrap; }
+
+.ol__main {
+  flex: 1;
+  min-width: 0;
+  padding: 0 20rpx 40rpx;
+}
+.ol__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 28rpx 4rpx 18rpx;
+}
+.ol__title { font-size: 32rpx; font-weight: 800; }
+.ol__sub { margin-top: 4rpx; color: #8a90a0; font-size: 22rpx; }
+.ol__head-mark {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 20rpx;
+  background: #eef4ff;
+  color: #2f6fed;
+  font-size: 27rpx;
+  font-weight: 800;
+  line-height: 64rpx;
+  text-align: center;
+}
+.ol__empty {
+  margin-top: 30rpx;
+  padding: 70rpx 24rpx;
+  border-radius: 20rpx;
+  background: #ffffff;
+}
+.ol__list { padding-top: 4rpx; }
+.ol__list .order-card { margin: 0 0 20rpx; }

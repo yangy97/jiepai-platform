@@ -91,6 +91,29 @@ async function main() {
     console.log('[init] users 增加 openid');
   }
 
+  // 角色升级：普通运营 admin + 超级管理员 super_admin（docs/changes/029）
+  const [roleRows] = await conn.query<RowDataPacket[]>(
+    `SELECT COLUMN_TYPE FROM information_schema.COLUMNS
+     WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'users' AND COLUMN_NAME = 'role'`,
+    [database],
+  );
+  const roleCol = roleRows[0];
+  if (roleCol && !String(roleCol.COLUMN_TYPE).includes("'super_admin'")) {
+    await conn.query(`ALTER TABLE users MODIFY role ENUM('super_admin','admin','customer','worker') NOT NULL DEFAULT 'customer' COMMENT '角色'`);
+    console.log('[init] users.role 增加 super_admin');
+  }
+
+  // 普通管理员页面权限（docs/changes/031）
+  const [adminPageRows] = await conn.query<RowDataPacket[]>(
+    `SELECT COLUMN_NAME FROM information_schema.COLUMNS
+     WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'users' AND COLUMN_NAME = 'admin_pages'`,
+    [database],
+  );
+  if (!adminPageRows.length) {
+    await conn.query(`ALTER TABLE users ADD COLUMN admin_pages VARCHAR(255) NOT NULL DEFAULT 'dashboard,orders,workers,customers,posts' COMMENT '普通管理员可见页面' AFTER role`);
+    console.log('[init] users 增加 admin_pages');
+  }
+
   // ---------- 阶段二（docs/DESIGN-phase2.md §1）：中途退出 / 退款政策 / 评价惩罚 / 通知表 ----------
   const curOrderCols = ((await conn.query<RowDataPacket[]>(
     `SELECT COLUMN_NAME FROM information_schema.COLUMNS

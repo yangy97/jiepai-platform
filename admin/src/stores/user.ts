@@ -23,6 +23,11 @@ export const useUserStore = defineStore('user', {
       localStorage.setItem(TOKEN_KEY, token)
       localStorage.setItem('jp_user', JSON.stringify(user))
     },
+    /** 同步服务端最新用户资料与页面权限 */
+    syncUser(user: User) {
+      this.user = user
+      localStorage.setItem('jp_user', JSON.stringify(user))
+    },
     /** 退出登录，清理本地登录态 */
     logout() {
       this.token = ''

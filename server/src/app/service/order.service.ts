@@ -15,6 +15,7 @@ import { Order, OrderLog, ServiceCategory, User, Wallet, WalletLog, Worker, Op, 
 import { findJoinedOrder, listJoinedOrders, orderInclude, flattenOrder } from '../../db/order-join';
 import config from '../../config/config.default';
 import { genOrderNo } from '../../util/orderNo';
+import { isAdminRole } from '../../util/role';
 import { badRequest, forbidden, notFound, conflict } from '../../util/response';
 import { STATUS_TEXT } from '../../constant/order.constant';
 import { formatOrder, type FormattedOrder } from '../../util/format';
@@ -95,7 +96,7 @@ function assertStatus(order: JoinedOrderRow, allowed: OrderStatus[]) {
 
 /** 只有下单客户 / 接单师傅 / 管理员可见 */
 async function assertVisible(order: JoinedOrderRow, user: JwtPayload) {
-  if (user.role === 'admin') return;
+  if (isAdminRole(user.role)) return;
   if (order.customer_id === user.id) return;
   if (order.worker_id) {
     const w = await getWorkerId(user.id);
@@ -590,7 +591,7 @@ export async function abort(id: number, user: JwtPayload, { reason = '', price }
   assertStatus(order, ['working']);
   if (!reason || !String(reason).trim()) throw badRequest('请填写中途结束原因');
   // 权限：接单师傅本人 或 运营
-  if (user.role === 'admin') {
+  if (isAdminRole(user.role)) {
     // 运营代操作：允许
   } else if (user.role === 'worker') {
     const worker = await mustWorker(user);
@@ -640,13 +641,13 @@ export async function abort(id: number, user: JwtPayload, { reason = '', price }
  */
 export async function cancel(id: number, user: JwtPayload, { reason = '' }: Record<string, any> = {}) {
   const order = await mustOrder(id);
-  const isAdmin = user.role === 'admin';
+  const isAdmin = isAdminRole(user.role);
   // 客户允许取消到 working（strict 会在决策表中 409 拒绝，flexible 按进度退款）
   const allowed: OrderStatus[] = isAdmin
     ? ['pending', 'dispatched', 'accepted', 'working', 'finished']
     : ['pending', 'dispatched', 'accepted', 'working'];
   if (user.role === 'customer' && order.customer_id !== user.id) throw forbidden('只有下单客户可以取消');
-  if (user.role !== 'admin' && user.role !== 'customer') throw forbidden('只有下单客户或运营可以取消');
+  if (!isAdmin && user.role !== 'customer') throw forbidden('只有下单客户或运营可以取消');
   if (user.role === 'customer' && !reason) throw badRequest('请填写取消原因');
 
   // ---- working 中取消：按退款政策强制执行（客户）----

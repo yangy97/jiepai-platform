@@ -50,9 +50,11 @@ Page({
 
   /* —— 演示账号快捷填充 —— */
   fillDemo(e) {
-    const role = e.currentTarget.dataset.role; // customer | worker
+    const role = e.currentTarget.dataset.role; // customer | worker | pending_worker
     if (role === 'worker') {
       this.setData({ phone: '13800000011', password: '123456', loginType: 'password', mode: 'login' });
+    } else if (role === 'pending_worker') {
+      this.setData({ phone: '13800000015', password: '123456', loginType: 'password', mode: 'login' });
     } else {
       this.setData({ phone: '13800000001', password: '123456', loginType: 'password', mode: 'login' });
     }

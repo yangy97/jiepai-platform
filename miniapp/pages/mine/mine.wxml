@@ -1,8 +1,10 @@
-<!-- pages/mine/mine.wxml —— 我的（55飞手式结构，docs/changes/015，主题保持接派橙） -->
+<!-- pages/mine/mine.wxml —— 我的（55飞手式结构，docs/changes/015，蓝色主题） -->
 <view class="page mine">
 
   <!-- ===== 头部：头像 + 昵称 + 实名徽章 + 评分行 + 右上消息铃铛 ===== -->
   <view class="mine__head">
+    <view class="mine__head-deco mine__head-deco--1"></view>
+    <view class="mine__head-deco mine__head-deco--2"></view>
     <block wx:if="{{logged && user}}">
       <view class="mine__avatar-wrap" bindtap="goProfile">
         <view class="mine__avatar" wx:if="{{!user._avatarUrl}}">{{user._first}}</view>
@@ -12,13 +14,15 @@
       <view class="mine__user" bindtap="goProfile">
         <view class="mine__name-row">
           <text class="mine__name">{{user.name || '微信用户'}}</text>
-          <text class="mine__rn {{profile.rnStatus === 'approved' ? 'is-ok' : ''}}"
+          <view class="mine__rn {{profile.rnStatus === 'approved' ? 'is-ok' : ''}}"
                 catchtap="goRealName">
-            {{profile.rnStatus === 'approved' ? '已实名' : profile.rnStatus === 'pending' ? '审核中' : '未实名'}}
-          </text>
+            <text>{{profile.rnStatus === 'approved' ? '✓ 已实名' : profile.rnStatus === 'pending' ? '审核中' : '未实名'}}</text>
+          </view>
         </view>
-        <view class="mine__score" bindtap="goOptimize">
-          服务主页 {{profile.score}} 分，{{profile.score >= 10 ? '资料已完善' : '建议优化'}} ✎
+        <view class="mine__score-pill" bindtap="goOptimize">
+          <text class="mine__score-label">服务主页</text>
+          <text class="mine__score-value">{{profile.score}} 分</text>
+          <text class="mine__score-action">{{profile.score >= 10 ? '资料已完善' : '建议优化'}} ›</text>
         </view>
       </view>
       <!-- 右上：消息中心铃铛（未读角标） -->
@@ -39,7 +43,7 @@
   <!-- ===== 身份卡：我要发单 / 我要接单（55飞手同款 + 切换身份） ===== -->
   <view class="mine__idcard" wx:if="{{logged && user}}" bindtap="goCreate">
     <view class="mine__idcard-left">
-      <view class="mine__idcard-icon">{{user.role === 'worker' ? '📥' : '🚀'}}</view>
+      <image class="mine__idcard-icon" src="/assets/icons/{{user.role === 'worker' ? 'mine-take' : 'mine-send'}}.png" mode="aspectFit"></image>
       <view class="mine__idcard-info">
         <view class="mine__idcard-title">{{user.role === 'worker' ? '我要接单' : user.role === 'admin' ? '运营管理' : '我要发单'}}</view>
         <view class="mine__idcard-desc">
@@ -99,45 +103,46 @@
   </block>
 
   <!-- ===== 客户：我的发布 ===== -->
-  <view class="mine__cust card" wx:if="{{logged && user.role === 'customer'}}" bindtap="goOrders">
-    <view class="mine__cust-cell">
+  <view class="mine__cust card" wx:if="{{logged && user.role === 'customer'}}">
+    <view class="mine__cust-cell" bindtap="goOrders">
       <view class="mine__cust-val">{{myOrderTotal}}</view>
       <view class="mine__cust-label">我的发布</view>
     </view>
-    <view class="mine__cust-cell">
-      <view class="mine__cust-val">📋</view>
+    <view class="mine__cust-cell" bindtap="goOrders">
+      <image class="mine__cust-icon" src="/assets/icons/mine-orders.png" mode="aspectFit"></image>
       <view class="mine__cust-label">查看全部订单</view>
     </view>
-    <view class="mine__cust-cell">
-      <view class="mine__cust-val">🚀</view>
+    <view class="mine__cust-cell" catchtap="goCreate">
+      <image class="mine__cust-icon" src="/assets/icons/mine-publish.png" mode="aspectFit"></image>
       <view class="mine__cust-label">发布新需求</view>
     </view>
   </view>
 
   <!-- ===== 常用（服务主页相关，55飞手同款格子，docs/changes/015） ===== -->
+  <view class="mine__section-label" wx:if="{{logged}}">常用功能</view>
   <view class="card mine__grid" wx:if="{{logged}}">
     <view class="mine__grid-item" bindtap="goProfile">
-      <view class="mine__grid-icon mine__grid-icon--home">🏠</view>
+      <image class="mine__grid-icon" src="/assets/icons/mine-home.png" mode="aspectFit"></image>
       <text class="mine__grid-text">服务主页</text>
     </view>
     <view class="mine__grid-item" bindtap="goDevices">
-      <view class="mine__grid-icon mine__grid-icon--device">🚚</view>
+      <image class="mine__grid-icon" src="/assets/icons/mine-device.png" mode="aspectFit"></image>
       <text class="mine__grid-text">作业设备</text>
     </view>
     <view class="mine__grid-item" bindtap="goCredentials">
-      <view class="mine__grid-icon mine__grid-icon--cert">🎖️</view>
+      <image class="mine__grid-icon" src="/assets/icons/mine-cert.png" mode="aspectFit"></image>
       <text class="mine__grid-text">服务资质</text>
     </view>
     <view class="mine__grid-item" bindtap="goRegion">
-      <view class="mine__grid-icon mine__grid-icon--region">📍</view>
+      <image class="mine__grid-icon" src="/assets/icons/mine-region.png" mode="aspectFit"></image>
       <text class="mine__grid-text">服务范围</text>
     </view>
     <view class="mine__grid-item" bindtap="goPrefs">
-      <view class="mine__grid-icon mine__grid-icon--pref">🎯</view>
+      <image class="mine__grid-icon" src="/assets/icons/mine-prefs.png" mode="aspectFit"></image>
       <text class="mine__grid-text">需求偏好</text>
     </view>
     <view class="mine__grid-item" bindtap="goRealName">
-      <view class="mine__grid-icon mine__grid-icon--rn">🪪</view>
+      <image class="mine__grid-icon" src="/assets/icons/mine-realname.png" mode="aspectFit"></image>
       <text class="mine__grid-text">实名认证</text>
     </view>
   </view>
@@ -146,6 +151,7 @@
   <subscribe-guide wx:if="{{logged && notifyCard}}" mode="card" bind:done="onGuideDone" />
 
   <!-- ===== 其他 ===== -->
+  <view class="mine__section-label" wx:if="{{logged}}">更多服务</view>
   <view class="card mine__menu" wx:if="{{logged}}">
     <view class="mine__menu-item" bindtap="goMessage">
       <view class="mine__menu-icon mine__menu-icon--msg">消</view>

@@ -7,13 +7,14 @@
  *  - 右下悬浮「发布」→ pages/circle-publish（发布进管理端审核）
  */
 const { get, post } = require('../../utils/request');
-const { avatarFull, formatTime } = require('../../utils/format');
+const { avatarFull, mediaFull, formatTime } = require('../../utils/format');
 
 const PAGE_SIZE = 10;
 
 Page({
   data: {
     loading: true,
+    loadError: false,
     list: [],       // 完整列表（分页累积）
     left: [],       // 瀑布流左列
     right: [],      // 瀑布流右列
@@ -39,7 +40,7 @@ Page({
   },
 
   reload() {
-    this.setData({ page: 1, hasMore: true, list: [], left: [], right: [], loading: true });
+    this.setData({ page: 1, hasMore: true, list: [], left: [], right: [], loading: true, loadError: false });
     return this.fetch(1, false);
   },
   loadMore() {
@@ -56,18 +57,22 @@ Page({
           const author = p.author || {};
           return Object.assign({}, p, {
             _isVideo: p.media_type === 'video',
-            _cover: images[0] || '',
-            _previewImages: images,
+            _cover: images[0] ? mediaFull(images[0]) : '',
+            _coverError: false,
+            _video: avatarFull(p.video),
+            _previewImages: images.map(avatarFull),
             _tags: tags.slice(0, 3),
             _time: formatTime(p.created_at),
             _authorAvatar: avatarFull(author.avatar),
-            _authorName: author.name || '接派用户'
+            _authorName: author.name || '接派用户',
+            _authorFirst: (author.name || '接').charAt(0)
           });
         });
         const list = append ? this.data.list.concat(mapped) : mapped;
         const total = (d && d.total) || list.length;
         this.setData({
           loading: false,
+          loadError: false,
           list,
           page,
           total,
@@ -77,16 +82,44 @@ Page({
           right: list.filter((_, i) => i % 2 === 1)
         });
       })
-      .catch(() => this.setData({ loading: false }));
+      .catch(() => this.setData({ loading: false, loadError: this.data.list.length === 0 }));
   },
 
   /* —— 交互 —— */
+  goDetail(e) {
+    const id = e.currentTarget.dataset.id;
+    if (!id) return;
+    wx.navigateTo({ url: '/pages/circle-detail/circle-detail?id=' + id });
+  },
+  stopnoop() {},
+  onCoverError(e) {
+    const id = e.currentTarget.dataset.id;
+    const list = this.data.list.map((item) =>
+      item.id === id ? Object.assign({}, item, { _coverError: true }) : item
+    );
+    this.setData({
+      list,
+      left: list.filter((_, i) => i % 2 === 0),
+      right: list.filter((_, i) => i % 2 === 1)
+    });
+  },
+  retryCover(e) {
+    const id = e.currentTarget.dataset.id;
+    const list = this.data.list.map((item) =>
+      item.id === id ? Object.assign({}, item, { _coverError: false }) : item
+    );
+    this.setData({
+      list,
+      left: list.filter((_, i) => i % 2 === 0),
+      right: list.filter((_, i) => i % 2 === 1)
+    });
+  },
   preview(e) {
     const item = e.currentTarget.dataset.item;
     if (item && item._previewImages && item._previewImages.length) {
       wx.previewImage({
-        current: avatarFull(item._cover),
-        urls: item._previewImages.map((u) => avatarFull(u))
+        current: item._previewImages[0],
+        urls: item._previewImages
       });
     }
   },

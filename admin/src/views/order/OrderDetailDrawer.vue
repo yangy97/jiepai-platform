@@ -293,7 +293,7 @@
             取消订单
           </ElButton>
           <ElButton
-            v-if="detail.order.pay_status === 'paid' && detail.order.status !== 'completed'"
+            v-if="canRefund && detail.order.pay_status === 'paid' && detail.order.status !== 'completed'"
             type="warning"
             plain
             :loading="refunding"
@@ -399,6 +399,7 @@ import {
 } from 'element-plus'
 import { ref, watch, computed, reactive } from 'vue'
 import { abortOrder, fetchOrderDetail, handleOrder, refundOrder } from '@/api/modules/order'
+import { useUserStore } from '@/stores/user'
 import type { Order, OrderDetail } from '@/api/types'
 import {
   billingText,
@@ -425,6 +426,9 @@ const emit = defineEmits<{
   /** 请求派单：由父级打开派单弹窗 */
   dispatch: [order: Order]
 }>()
+
+const userStore = useUserStore()
+const canRefund = computed(() => userStore.user?.role === 'super_admin')
 
 const loading = ref(false)
 const detail = ref<OrderDetail>()
@@ -571,6 +575,7 @@ async function copyOrderNo() {
 
 /** 操作人角色文案 */
 function roleText(role: string) {
+  if (role === 'super_admin') return '超级管理员'
   if (role === 'admin') return '运营'
   if (role === 'worker') return '师傅'
   if (role === 'customer') return '客户'
@@ -598,6 +603,7 @@ async function doAction(action: 'start' | 'confirm') {
 
 /** 打开手动退款弹窗（金额默认全额、上限支付金额） */
 function doRefund() {
+  if (!canRefund.value) return
   refundForm.amount = paidAmount.value > 0 ? paidAmount.value : undefined
   refundForm.reason = ''
   refundVisible.value = true

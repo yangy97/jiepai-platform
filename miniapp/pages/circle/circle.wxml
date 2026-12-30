@@ -2,33 +2,45 @@
 
 <!-- 帖子卡片模板（双列共用） -->
 <template name="postCard">
-  <view class="pcard">
+  <view class="pcard" data-id="{{item.id}}" bindtap="goDetail">
     <!-- 图片封面（点击预览全部图片） -->
-    <image wx:if="{{!item._isVideo && item._cover}}"
-           class="pcard__cover"
-           src="{{item._cover}}"
-           mode="widthFix"
-           data-item="{{item}}"
-           bindtap="preview"></image>
+    <view class="pcard__media">
+      <image wx:if="{{!item._isVideo && item._cover && !item._coverError}}"
+             class="pcard__cover"
+             src="{{item._cover}}"
+             mode="widthFix"
+             data-item="{{item}}"
+             binderror="onCoverError"
+             data-id="{{item.id}}"
+             catchtap="preview"></image>
+      <view wx:elif="{{!item._isVideo}}" class="pcard__cover-fallback" data-id="{{item.id}}" catchtap="retryCover">
+        <text class="pcard__fallback-icon">🚁</text>
+        <text class="pcard__fallback-text">图片加载失败 · 点击重试</text>
+      </view>
     <!-- 视频（内嵌播放） -->
-    <video wx:if="{{item._isVideo}}"
-           class="pcard__video"
-           src="{{item.video}}"
-           controls
-           object-fit="cover"></video>
+      <video wx:if="{{item._isVideo}}"
+             class="pcard__video"
+             src="{{item._video}}"
+             controls
+             object-fit="cover" catchtap="stopnoop"></video>
+      <view class="pcard__media-label">作业实拍</view>
+      <view class="pcard__location" wx:if="{{item.location}}">📍 {{item.location}}</view>
+    </view>
     <view class="pcard__body">
       <view class="pcard__content">{{item.content}}</view>
+      <view class="pcard__time">{{item._time}}</view>
       <view class="pcard__tags" wx:if="{{item._tags.length}}">
         <text class="pcard__tag" wx:for="{{item._tags}}" wx:for-item="tag" wx:key="*this">#{{tag}}</text>
       </view>
       <view class="pcard__foot">
         <view class="pcard__user">
-          <image class="pcard__avatar" src="{{item._authorAvatar}}"></image>
+          <image class="pcard__avatar" wx:if="{{item._authorAvatar}}" src="{{item._authorAvatar}}"></image>
+          <view class="pcard__avatar pcard__avatar--fallback" wx:else>{{item._authorFirst}}</view>
           <text class="pcard__name">{{item._authorName}}</text>
         </view>
         <view class="pcard__like {{item.liked ? 'is-liked' : ''}}" data-id="{{item.id}}" catchtap="like">
           <text>{{item.liked ? '♥' : '♡'}}</text>
-          <text wx:if="{{item.likes_count > 0}}">{{item.likes_count}}</text>
+          <text>{{item.likes_count}}</text>
         </view>
       </view>
     </view>
@@ -37,26 +49,38 @@
 
 <view class="page circle">
 
-  <view class="circle__bar">
-    <text class="circle__bar-title">工人圈 · 作业实拍</text>
-    <text class="circle__bar-sub">共 {{total}} 条</text>
+  <view class="circle__hero">
+    <view class="circle__hero-copy">
+      <view class="circle__bar-title">工人圈 · 作业实拍</view>
+      <view class="circle__bar-desc">真实作业案例，见证每一次专业交付</view>
+      <view class="circle__hero-count">共 {{total}} 条内容</view>
+    </view>
+    <view class="circle__hero-art">🚁</view>
   </view>
 
   <view class="loading" wx:if="{{loading && list.length === 0}}"><view class="loading__spin"></view>加载中…</view>
 
-  <view class="empty" wx:elif="{{list.length === 0}}">
-    <text class="empty__icon">🌐</text>
-    <text class="empty__text">圈子还没有内容，发第一条吧</text>
-    <button class="btn btn--primary btn--sm empty__btn" bindtap="goPublish">去发布</button>
+  <view class="circle__empty" wx:elif="{{loadError && list.length === 0}}">
+    <view class="circle__empty-icon">⚠️</view>
+    <view class="circle__empty-title">圈子加载失败</view>
+    <view class="circle__empty-desc">请检查网络或服务状态后重试</view>
+    <button class="btn btn--primary btn--sm empty__btn" bindtap="reload">重新加载</button>
+  </view>
+
+  <view class="circle__empty" wx:elif="{{list.length === 0}}">
+    <view class="circle__empty-icon">🌐</view>
+    <view class="circle__empty-title">圈子还没有内容</view>
+    <view class="circle__empty-desc">分享你的作业实拍，让更多客户看见你的实力</view>
+    <button class="btn btn--primary btn--sm empty__btn" bindtap="goPublish">发布第一条</button>
   </view>
 
   <block wx:else>
     <view class="wf">
       <view class="wf__col">
-        <template is="postCard" wx:for="{{left}}" wx:key="id" data-item="{{item}}" />
+        <template is="postCard" wx:for="{{left}}" wx:key="id" data="{{item}}" />
       </view>
       <view class="wf__col">
-        <template is="postCard" wx:for="{{right}}" wx:key="id" data-item="{{item}}" />
+        <template is="postCard" wx:for="{{right}}" wx:key="id" data="{{item}}" />
       </view>
     </view>
     <view class="no-more" wx:if="{{hasMore}}">上拉加载更多</view>

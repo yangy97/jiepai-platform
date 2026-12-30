@@ -8,6 +8,7 @@
     "dev": "tsx src/server.ts",
     "db:init": "tsx src/db/init.ts",
     "db:seed": "tsx src/db/seed.ts",
+    "db:clear-circle-demo": "tsx scripts/clear-circle-demo.ts",
     "db:reset": "tsx src/db/init.ts --reset && tsx src/db/seed.ts",
     "typecheck": "tsc --noEmit"
   },

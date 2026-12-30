@@ -9,8 +9,6 @@ Page({
   data: {
     loading: true,
     list: [],
-    // 新增弹层
-    showAdd: false,
     form: { brand: '', model: '', max_load: '', max_range: '', remark: '' },
     submitting: false
   },
@@ -30,18 +28,6 @@ Page({
       .catch(() => this.setData({ loading: false }));
   },
 
-  /* —— 新增 —— */
-  openAdd() {
-    this.setData({
-      showAdd: true,
-      form: { brand: '', model: '', max_load: '', max_range: '', remark: '' }
-    });
-  },
-  closeAdd() {
-    if (this.data.submitting) return;
-    this.setData({ showAdd: false });
-  },
-  stopnoop() {},
   onField(e) {
     const key = e.currentTarget.dataset.key;
     this.setData({ ['form.' + key]: e.detail.value });
@@ -68,7 +54,10 @@ Page({
     this.setData({ submitting: true });
     post('/api/user/devices', f)
       .then(() => {
-        this.setData({ submitting: false, showAdd: false });
+        this.setData({
+          submitting: false,
+          form: { brand: '', model: '', max_load: '', max_range: '', remark: '' }
+        });
         wx.showToast({ title: '已添加', icon: 'success' });
         this.fetch();
       })

@@ -7,9 +7,11 @@ import {
   User,
   UserFilled,
   Wallet,
+  Setting,
 } from '@element-plus/icons-vue'
 import { createRouter, createWebHistory } from 'vue-router'
 import { useUserStore } from '@/stores/user'
+import { userAdminPages, type AdminPageKey } from '@/constants/permissions'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -74,6 +76,12 @@ const router = createRouter({
           component: () => import('@/views/wallet/WalletListView.vue'),
           meta: { isMenu: true, text: '结算中心', icon: Wallet },
         },
+        {
+          path: 'admin-users',
+          name: 'admin-users',
+          component: () => import('@/views/admin-users/AdminUserListView.vue'),
+          meta: { isMenu: true, text: '管理员权限', icon: Setting, roles: ['super_admin'] },
+        },
       ],
     },
   ],
@@ -91,6 +99,18 @@ router.beforeEach((to) => {
   }
   if (!userStore.token) {
     return { path: '/login', query: { redirect: to.fullPath } }
+  }
+  if (!userStore.user) {
+    return { path: '/login', query: { redirect: to.fullPath } }
+  }
+  if (to.meta.roles && !to.meta.roles.includes(userStore.user.role as 'super_admin' | 'admin')) {
+    return '/dashboard'
+  }
+  if (userStore.user.role === 'admin' && to.name) {
+    const pages = userAdminPages(userStore.user)
+    if (!pages.includes(to.name as AdminPageKey)) {
+      return { path: '/' + (pages[0] || 'dashboard') }
+    }
   }
   return true
 })

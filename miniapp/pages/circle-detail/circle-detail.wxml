@@ -1,0 +1,48 @@
+<!-- pages/circle-detail/circle-detail.wxml —— 圈子详情 -->
+<view class="page cd">
+
+  <view class="loading" wx:if="{{loading}}"><view class="loading__spin"></view>加载中…</view>
+
+  <view class="cd__error" wx:elif="{{loadError}}">
+    <view class="cd__error-icon">⚠️</view>
+    <view class="cd__error-title">内容加载失败</view>
+    <view class="cd__error-desc">内容可能不存在、未通过审核或网络异常</view>
+    <button class="btn btn--primary btn--sm cd__retry" bindtap="fetch">重新加载</button>
+  </view>
+
+  <block wx:elif="{{post}}">
+    <view class="cd__media" wx:if="{{post.media_type === 'video' || images.length}}">
+      <video wx:if="{{post.media_type === 'video'}}"
+             class="cd__video"
+             src="{{mediaUrl}}"
+             controls
+             object-fit="cover"></video>
+      <swiper wx:else class="cd__swiper" indicator-dots circular>
+        <swiper-item wx:for="{{images}}" wx:key="*this">
+          <image class="cd__image" src="{{item}}" mode="aspectFill" data-index="{{index}}" catchtap="preview"></image>
+        </swiper-item>
+      </swiper>
+    </view>
+
+    <view class="cd__card">
+      <view class="cd__author">
+        <image class="cd__avatar" wx:if="{{authorAvatar}}" src="{{authorAvatar}}" mode="aspectFill"></image>
+        <view class="cd__avatar cd__avatar--fallback" wx:else>{{authorFirst}}</view>
+        <view class="cd__author-copy">
+          <view class="cd__author-name">{{authorName}}</view>
+          <view class="cd__time">{{timeText}}</view>
+        </view>
+        <view class="cd__location" wx:if="{{post.location}}">📍 {{post.location}}</view>
+      </view>
+
+      <rich-text class="cd__rich" nodes="{{richHtml}}"></rich-text>
+
+      <view class="cd__actions">
+        <button class="cd__like {{post.liked ? 'is-liked' : ''}}" bindtap="like" disabled="{{liking}}">
+          {{post.liked ? '♥ 已赞' : '♡ 点赞'}} {{post.likes_count}}
+        </button>
+        <text class="cd__tip">真实作业分享 · 平台审核后公开</text>
+      </view>
+    </view>
+  </block>
+</view>

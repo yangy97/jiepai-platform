@@ -4,79 +4,270 @@
   color: #b6bbc6;
 }
 
-/* 搜索 */
-.index__search {
+/* 顶部自定义导航 */
+.index__top {
+  background: linear-gradient(135deg, #5b8cff 0%, #2f6fed 70%);
+}
+.index__nav {
   display: flex;
   align-items: center;
-  margin: 20rpx 24rpx 0;
+  min-height: 88rpx;
+  padding: 0 24rpx 12rpx;
+}
+.index__mode {
+  width: 104rpx;
+  height: 104rpx;
+  margin-right: 16rpx;
+  border-radius: 50%;
   background: #ffffff;
-  border-radius: 16rpx;
-  height: 84rpx;
-  padding: 0 12rpx 0 24rpx;
+  color: #2f6fed;
+  box-shadow: 0 8rpx 20rpx rgba(180, 55, 20, 0.18);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.index__mode.is-take {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.2);
+  box-shadow: inset 0 0 0 2rpx rgba(255, 255, 255, 0.72);
+}
+.index__mode-icon {
+  font-size: 30rpx;
+  line-height: 1;
+}
+.index__mode-text {
+  margin-top: 4rpx;
+  font-size: 24rpx;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.index__search {
+  flex: 1;
+  min-width: 0;
+  height: 76rpx;
+  display: flex;
+  align-items: center;
+  background: #ffffff;
+  border-radius: 999rpx;
+  padding-left: 22rpx;
+  box-shadow: 0 6rpx 18rpx rgba(180, 55, 20, 0.1);
 }
 .index__search-icon {
-  font-size: 28rpx;
   margin-right: 12rpx;
+  font-size: 27rpx;
+  flex-shrink: 0;
 }
 .index__search-input {
   flex: 1;
-  height: 84rpx;
-  font-size: 27rpx;
+  min-width: 0;
+  height: 76rpx;
+  font-size: 26rpx;
+  color: #1f2430;
+}
+.index__search-clear {
+  width: 48rpx;
+  height: 48rpx;
+  margin-right: 4rpx;
+  border-radius: 50%;
+  background: #f1f2f4;
+  color: #8a90a0;
+  font-size: 32rpx;
+  line-height: 44rpx;
+  text-align: center;
+  flex-shrink: 0;
 }
 .index__search-btn {
-  background: #ff6a3d;
-  color: #fff;
+  height: 56rpx;
+  padding: 0 24rpx;
+  margin: 0 10rpx 0 6rpx;
+  border-left: 2rpx solid #f1f2f4;
+  color: #2f6fed;
   font-size: 26rpx;
-  border-radius: 12rpx;
-  padding: 12rpx 26rpx;
+  font-weight: 700;
+  line-height: 56rpx;
+  flex-shrink: 0;
+}
+.index__capsule-space {
+  height: 32px;
+  margin-left: 8rpx;
+  flex-shrink: 0;
 }
 
-/* banner */
+/* 顶部公告 banner */
 .index__banner {
   position: relative;
   overflow: hidden;
-  margin: 20rpx 24rpx;
-  border-radius: 16rpx;
-  padding: 40rpx 32rpx 32rpx;
-  background: linear-gradient(135deg, #ff8a5c 0%, #ff6a3d 55%, #f4472b 100%);
-  color: #ffffff;
+  display: flex;
+  align-items: center;
+  min-height: 216rpx;
+  margin: 20rpx 24rpx 0;
+  border-radius: 24rpx;
+  padding: 30rpx 28rpx;
+  background: linear-gradient(135deg, #f5f8ff 0%, #e3edff 100%);
+  border: 2rpx solid #d8e5ff;
+  color: #1f2430;
+}
+.index__banner-copy {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  min-width: 0;
+  padding-right: 150rpx;
 }
 .index__banner-title {
-  font-size: 38rpx;
+  font-size: 34rpx;
   font-weight: 800;
-  letter-spacing: 2rpx;
+  letter-spacing: 1rpx;
 }
 .index__banner-desc {
-  margin-top: 10rpx;
-  font-size: 24rpx;
-  opacity: 0.9;
+  margin-top: 8rpx;
+  font-size: 23rpx;
+  color: #7b6258;
 }
 .index__banner-notice {
-  margin-top: 26rpx;
-  background: rgba(255, 255, 255, 0.18);
-  border-radius: 12rpx;
-  padding: 14rpx 18rpx;
-  font-size: 23rpx;
-  max-width: 78%;
+  display: inline-block;
+  max-width: 100%;
+  margin-top: 22rpx;
+  padding: 8rpx 14rpx;
+  border-radius: 10rpx;
+  background: rgba(255, 255, 255, 0.72);
+  color: #a15c41;
+  font-size: 21rpx;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.index__banner-deco {
+.index__banner-art {
   position: absolute;
-  opacity: 0.25;
-  font-size: 110rpx;
+  right: 20rpx;
+  top: 50%;
+  width: 168rpx;
+  height: 168rpx;
+  margin-top: -84rpx;
 }
-.index__banner-deco--1 {
-  right: -10rpx;
-  bottom: -24rpx;
-  transform: rotate(-15deg);
+.index__banner-ring {
+  position: absolute;
+  inset: 10rpx;
+  border-radius: 50%;
+  background: rgba(47, 111, 237, 0.12);
+  border: 2rpx dashed rgba(47, 111, 237, 0.3);
 }
-.index__banner-deco--2 {
-  right: 130rpx;
-  top: -26rpx;
-  transform: rotate(18deg);
-  font-size: 76rpx;
+.index__banner-drone {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 82rpx;
+  transform: rotate(-8deg);
+}
+.index__banner-spark {
+  position: absolute;
+  color: #7ba7ff;
+  font-size: 28rpx;
+}
+.index__banner-spark--1 {
+  right: 2rpx;
+  top: 8rpx;
+}
+.index__banner-spark--2 {
+  left: 4rpx;
+  bottom: 14rpx;
+  font-size: 20rpx;
+}
+
+/* 顶部快捷入口 */
+.index__quick {
+  display: flex;
+  gap: 16rpx;
+  margin: 18rpx 24rpx 0;
+}
+.index__quick-item {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  padding: 22rpx 18rpx;
+  border-radius: 20rpx;
+  background: #ffffff;
+}
+.index__quick-icon {
+  width: 64rpx;
+  height: 64rpx;
+  margin-right: 14rpx;
+  border-radius: 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32rpx;
+  flex-shrink: 0;
+}
+.index__quick-item--guide .index__quick-icon {
+  background: #fff4e0;
+}
+.index__quick-item--message .index__quick-icon {
+  background: #eef4ff;
+}
+.index__quick-copy {
+  flex: 1;
+  min-width: 0;
+}
+.index__quick-title {
+  font-size: 27rpx;
+  font-weight: 700;
+}
+.index__quick-desc {
+  margin-top: 2rpx;
+  color: #8a90a0;
+  font-size: 20rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.index__quick-arrow {
+  color: #b6bbc6;
+  font-size: 36rpx;
+  line-height: 1;
+}
+
+/* 搜索结果 */
+.index__result-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 28rpx 32rpx 4rpx;
+}
+.index__result-title {
+  min-width: 0;
+  font-size: 29rpx;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.index__result-count {
+  margin-left: 16rpx;
+  color: #8a90a0;
+  font-size: 23rpx;
+  flex-shrink: 0;
+}
+.index__grid--result {
+  margin: 12rpx 24rpx 0;
+  padding: 16rpx 0;
+  border-radius: 20rpx;
+  background: #ffffff;
+}
+.index__search-empty {
+  margin: 20rpx 24rpx 0;
+  border-radius: 20rpx;
+  background: #ffffff;
+}
+.index__search-empty-tip {
+  margin-top: 6rpx;
+  color: #8a90a0;
+  font-size: 24rpx;
 }
 
 /* 师傅双 tab */
@@ -124,7 +315,7 @@
   box-shadow: 0 6rpx 18rpx rgba(31, 36, 48, 0.06);
 }
 .index__grid-item:active .index__grid-icon {
-  background: #fff4f0;
+  background: #eef4ff;
 }
 .index__grid-name {
   margin-top: 14rpx;
@@ -134,7 +325,7 @@
 .index__grid-price {
   margin-top: 4rpx;
   font-size: 21rpx;
-  color: #ff6a3d;
+  color: #2f6fed;
 }
 
 /* CTA */
@@ -144,7 +335,7 @@
 .index__cta-btn {
   height: 96rpx;
   font-size: 32rpx;
-  box-shadow: 0 12rpx 28rpx rgba(255, 106, 61, 0.28);
+  box-shadow: 0 12rpx 28rpx rgba(47, 111, 237, 0.28);
 }
 .index__cta-sub {
   text-align: center;
@@ -166,36 +357,9 @@
   color: #5b6172;
 }
 .index__login-link {
-  color: #ff6a3d;
+  color: #2f6fed;
   font-weight: 600;
 }
-
-/* —— 左上圆形发单/接单切换钮（55飞手式，docs/changes/011） —— */
-.mode-round {
-  position: fixed;
-  top: calc(var(--status-bar-height) + 16rpx);
-  left: 24rpx;
-  z-index: 30;
-  width: 116rpx;
-  height: 116rpx;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #ff8a5c, #ff5a2b);
-  box-shadow: 0 10rpx 24rpx rgba(255, 90, 43, 0.35);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  color: #fff;
-}
-
-.mode-round.is-take {
-  background: linear-gradient(135deg, #3d8bff, #2563eb);
-  box-shadow: 0 10rpx 24rpx rgba(37, 99, 235, 0.35);
-}
-
-.mode-round__icon { font-size: 30rpx; line-height: 1; }
-.mode-round__text { font-size: 27rpx; font-weight: 700; margin-top: 4rpx; line-height: 1.1; }
-.mode-round__hint { font-size: 17rpx; opacity: 0.85; margin-top: 2rpx; line-height: 1.1; }
 
 /* —— 类目大类分组 tab（docs/changes/012） —— */
 .index__group-tabs {
@@ -213,7 +377,7 @@
 
 .index__group-tab.is-active {
   color: #fff;
-  background: #ff6a3d;
+  background: #2f6fed;
   font-weight: 600;
 }
 
@@ -222,7 +386,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8rpx 32rpx;
+  padding: 28rpx 32rpx 8rpx;
 }
 
 .hall__title {
@@ -291,7 +455,7 @@
 .hall__price {
   font-size: 36rpx;
   font-weight: 800;
-  color: #ff6a3d;
+  color: #2f6fed;
 }
 
 .hall__grab {
@@ -311,6 +475,6 @@
 }
 
 .hall__login-link {
-  color: #ff6a3d;
+  color: #2f6fed;
   font-weight: 600;
 }

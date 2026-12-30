@@ -1,4 +1,4 @@
-/* components/subscribe-guide —— 订阅消息授权引导（主题色与小程序主色一致 #ff6a3d） */
+/* components/subscribe-guide —— 订阅消息授权引导（主题色与小程序主色一致 #2f6fed） */
 
 .sg-bar {
   display: flex;
@@ -6,7 +6,7 @@
   justify-content: space-between;
   margin: 16rpx 24rpx 0;
   padding: 20rpx 24rpx;
-  background: linear-gradient(90deg, #fff3ec, #ffe8dd);
+  background: linear-gradient(90deg, #eef4ff, #d8e5ff);
   border-radius: 16rpx;
 }
 
@@ -23,7 +23,7 @@
   padding: 12rpx 28rpx;
   font-size: 26rpx;
   color: #fff;
-  background: #ff6a3d;
+  background: #2f6fed;
   border-radius: 999rpx;
 }
 
@@ -69,7 +69,7 @@
   padding: 14rpx 18rpx;
   font-size: 24rpx;
   color: #a06a4a;
-  background: #fff6f1;
+  background: #f5f8ff;
   border-radius: 12rpx;
   text-align: left;
 }
@@ -95,7 +95,7 @@
 
 .sg-modal__btn--main {
   color: #fff;
-  background: #ff6a3d;
+  background: #2f6fed;
 }
 
 .sg-modal__btn--main.is-acting { opacity: 0.6; }
@@ -107,7 +107,7 @@
   padding: 28rpx 28rpx 24rpx;
   background: #ffffff;
   border-radius: 20rpx;
-  box-shadow: 0 6rpx 24rpx rgba(255, 106, 61, 0.12);
+  box-shadow: 0 6rpx 24rpx rgba(47, 111, 237, 0.12);
   overflow: hidden;
 }
 
@@ -118,7 +118,7 @@
   top: 0;
   width: 8rpx;
   height: 100%;
-  background: #ff6a3d;
+  background: #2f6fed;
 }
 
 .sg-card__close {
@@ -144,9 +144,9 @@
   line-height: 76rpx;
   text-align: center;
   font-size: 40rpx;
-  background: linear-gradient(135deg, #ff8a5c, #ff5a2b);
+  background: linear-gradient(135deg, #5b8cff, #1d4ed8);
   border-radius: 50%;
-  box-shadow: 0 6rpx 16rpx rgba(255, 90, 43, 0.3);
+  box-shadow: 0 6rpx 16rpx rgba(29, 78, 216, 0.3);
   flex-shrink: 0;
 }
 
@@ -191,8 +191,8 @@
 
 .sg-card__btn--main {
   color: #fff;
-  background: linear-gradient(90deg, #ff8a5c, #ff5a2b);
-  box-shadow: 0 6rpx 16rpx rgba(255, 90, 43, 0.28);
+  background: linear-gradient(90deg, #5b8cff, #1d4ed8);
+  box-shadow: 0 6rpx 16rpx rgba(29, 78, 216, 0.28);
 }
 
 .sg-card__btn--main.is-acting { opacity: 0.6; }

@@ -7,6 +7,16 @@ dist/
 admin/dist/
 server/run/
 server/uploads/
+# 仅保留圈子演示资源，其他用户上传仍忽略
+!server/uploads/
+server/uploads/*
+!server/uploads/media/
+server/uploads/media/*
+!server/uploads/media/demo-circle-*.png
+!server/uploads/media/demo-circle-*.mp4
+!server/uploads/avatar/
+server/uploads/avatar/*
+!server/uploads/avatar/demo-worker-*.png
 # 微信开发者工具私有配置（个人环境）与支付证书（真实模式下放 server/certs/）
 miniapp/project.private.config.json
 *.pem

@@ -3,7 +3,7 @@
 .login {
   min-height: 100vh;
   padding: 60rpx 48rpx 80rpx;
-  background: linear-gradient(160deg, #fff3ee 0%, #f5f6f8 45%);
+  background: linear-gradient(160deg, #f5f8ff 0%, #f5f6f8 45%);
 }
 
 .login__brand {
@@ -17,12 +17,12 @@
   width: 140rpx;
   height: 140rpx;
   border-radius: 40rpx;
-  background: linear-gradient(135deg, #ff8a5c, #ff6a3d);
+  background: linear-gradient(135deg, #5b8cff, #2f6fed);
   color: #fff;
   font-size: 48rpx;
   font-weight: 800;
   letter-spacing: 4rpx;
-  box-shadow: 0 16rpx 40rpx rgba(255, 106, 61, 0.35);
+  box-shadow: 0 16rpx 40rpx rgba(47, 111, 237, 0.35);
 }
 .login__slogan {
   margin-top: 24rpx;
@@ -47,7 +47,7 @@
   border-radius: 12rpx;
 }
 .login__tab.is-active {
-  background: #ff6a3d;
+  background: #2f6fed;
   color: #ffffff;
   font-weight: 700;
 }
@@ -63,9 +63,9 @@
   padding-bottom: 6rpx;
 }
 .login__type.is-active {
-  color: #ff6a3d;
+  color: #2f6fed;
   font-weight: 700;
-  border-bottom: 4rpx solid #ff6a3d;
+  border-bottom: 4rpx solid #2f6fed;
 }
 
 /* —— 注册头像选择（头像昵称填写能力） —— */
@@ -82,7 +82,7 @@
   margin: 0;
   border-radius: 50%;
   background: #ffffff;
-  border: 3rpx dashed #ffb3a0;
+  border: 3rpx dashed #a9c2ff;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -104,7 +104,7 @@
 }
 .login__avatar-tip {
   font-size: 20rpx;
-  color: #ff6a3d;
+  color: #2f6fed;
   margin-top: 4rpx;
 }
 .login__avatar-hint {
@@ -137,7 +137,7 @@
 }
 .login__send {
   font-size: 26rpx;
-  color: #ff6a3d;
+  color: #2f6fed;
   padding-left: 24rpx;
   border-left: 2rpx solid #f1f2f4;
   line-height: 40rpx;
@@ -164,8 +164,8 @@
   margin: 0 10rpx;
   text-align: center;
   background: #ffffff;
-  border: 2rpx solid #ffe1d7;
-  color: #ff6a3d;
+  border: 2rpx solid #d8e5ff;
+  color: #2f6fed;
   border-radius: 16rpx;
   height: 88rpx;
   line-height: 88rpx;
@@ -197,8 +197,8 @@
   text-align: center;
 }
 .login__role.is-active {
-  border-color: #ff6a3d;
-  background: #fff6f2;
+  border-color: #2f6fed;
+  background: #f5f8ff;
 }
 .login__role-emoji {
   font-size: 48rpx;
@@ -217,7 +217,7 @@
 .login__switch {
   text-align: center;
   margin-top: 40rpx;
-  color: #ff6a3d;
+  color: #2f6fed;
   font-size: 28rpx;
 }
 

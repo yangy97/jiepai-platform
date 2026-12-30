@@ -27,8 +27,8 @@
   border: 3rpx solid transparent;
 }
 .oc__cat.is-active {
-  background: #fff4f0;
-  border-color: #ff6a3d;
+  background: #eef4ff;
+  border-color: #2f6fed;
 }
 .oc__cat-icon {
   font-size: 40rpx;
@@ -40,7 +40,7 @@
   color: #1f2430;
 }
 .oc__cat.is-active .oc__cat-name {
-  color: #ff6a3d;
+  color: #2f6fed;
   font-weight: 700;
 }
 
@@ -48,8 +48,8 @@
   display: flex;
   align-items: center;
   margin: 0 24rpx 20rpx;
-  background: linear-gradient(135deg, #fff6f2, #ffffff);
-  border: 2rpx solid #ffe1d7;
+  background: linear-gradient(135deg, #f5f8ff, #ffffff);
+  border: 2rpx solid #d8e5ff;
   border-radius: 16rpx;
   padding: 24rpx;
 }
@@ -81,7 +81,7 @@
 .oc__picked-quote {
   font-size: 26rpx;
   font-weight: 700;
-  color: #ff6a3d;
+  color: #2f6fed;
 }
 .oc__picked-desc {
   font-size: 23rpx;
@@ -91,7 +91,7 @@
 .oc__picked-price {
   font-size: 36rpx;
   font-weight: 800;
-  color: #ff6a3d;
+  color: #2f6fed;
 }
 .oc__picked-unit {
   font-size: 22rpx;
@@ -114,16 +114,16 @@
   flex-shrink: 0;
   margin-left: 16rpx;
   padding: 10rpx 18rpx;
-  background: #fff4f0;
-  border: 2rpx solid #ffe1d7;
+  background: #eef4ff;
+  border: 2rpx solid #d8e5ff;
   border-radius: 12rpx;
-  color: #ff6a3d;
+  color: #2f6fed;
   font-size: 24rpx;
   font-weight: 600;
   line-height: 1.2;
 }
 .oc__addr-map:active {
-  background: #ffe1d7;
+  background: #d8e5ff;
 }
 .oc__coords {
   margin-top: 10rpx;
@@ -133,7 +133,7 @@
 .oc__budget-hint {
   margin-top: 8rpx;
   font-size: 22rpx;
-  color: #ff7d4d;
+  color: #5b8cff;
 }
 .form-item--col {
   flex-direction: column;
@@ -162,7 +162,7 @@
 .oc__budget-symbol {
   font-size: 32rpx;
   font-weight: 700;
-  color: #ff6a3d;
+  color: #2f6fed;
   margin-right: 10rpx;
 }
 .oc__budget input {
@@ -194,9 +194,9 @@
   color: #1f2430;
 }
 .oc__opt.is-active {
-  background: #fff4f0;
-  border-color: #ff6a3d;
-  color: #ff6a3d;
+  background: #eef4ff;
+  border-color: #2f6fed;
+  color: #2f6fed;
   font-weight: 700;
 }
 .oc__opt-hint {
@@ -237,7 +237,7 @@
 .oc__bar-val {
   font-size: 34rpx;
   font-weight: 800;
-  color: #ff6a3d;
+  color: #2f6fed;
 }
 .oc__bar-val--custom {
   font-size: 24rpx;

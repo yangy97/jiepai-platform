@@ -18,6 +18,7 @@ import config from '../../config/config.default';
 import { badRequest, forbidden, notFound, conflict } from '../../util/response';
 import { PAY_STATUS_TEXT } from '../../constant/order.constant';
 import { formatOrder } from '../../util/format';
+import { isAdminRole } from '../../util/role';
 import { NOTIFICATION_TYPE } from '../../constant/notification.constant';
 import * as wechatpay from './wechatpay';
 import * as notificationService from './notification.service';
@@ -208,7 +209,7 @@ export async function handleNotify(rawBody: Buffer, headers: IncomingHttpHeaders
 /** GET /api/pay/orders/:id（下单人 / 接单人 / admin 可见） */
 export async function queryPayment(orderId: number, user: JwtPayload) {
   const order = await mustOrder(orderId);
-  if (user.role !== 'admin' && order.customer_id !== user.id) {
+  if (!isAdminRole(user.role) && order.customer_id !== user.id) {
     if (!order.worker_id) throw forbidden('无权查看该订单');
     // 权限：该 worker 必须属于当前登录用户
     const w = await Worker.findOne({ where: { user_id: user.id, id: order.worker_id } });

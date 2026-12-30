@@ -6,7 +6,7 @@
 
 /* 状态头 */
 .od__head {
-  background: linear-gradient(135deg, #ff8a5c, #ff6a3d);
+  background: linear-gradient(135deg, #5b8cff, #2f6fed);
   color: #ffffff;
   padding: 40rpx 32rpx 44rpx;
 }
@@ -121,7 +121,7 @@
 .od__svc-amount-val {
   font-size: 40rpx;
   font-weight: 800;
-  color: #ff6a3d;
+  color: #2f6fed;
 }
 .od__desc {
   margin-top: 18rpx;
@@ -158,22 +158,22 @@
 }
 .od__line-arrow {
   font-size: 24rpx;
-  color: #ff6a3d;
+  color: #2f6fed;
 }
 /* 「查看位置」小按钮（有坐标才显示） */
 .od__line-map {
   flex-shrink: 0;
   padding: 8rpx 18rpx;
-  background: #fff4f0;
-  border: 2rpx solid #ffe1d7;
+  background: #eef4ff;
+  border: 2rpx solid #d8e5ff;
   border-radius: 12rpx;
-  color: #ff6a3d;
+  color: #2f6fed;
   font-size: 23rpx;
   font-weight: 600;
   line-height: 1.2;
 }
 .od__line-map:active {
-  background: #ffe1d7;
+  background: #d8e5ff;
 }
 /* 「自定义」小标签 */
 .od__custom-tag {
@@ -205,8 +205,8 @@
   width: 80rpx;
   height: 80rpx;
   border-radius: 50%;
-  background: linear-gradient(135deg, #ffd7c9, #ffb3a0);
-  color: #ff6a3d;
+  background: linear-gradient(135deg, #c7d8ff, #a9c2ff);
+  color: #2f6fed;
   font-size: 34rpx;
   font-weight: 700;
   display: flex;
@@ -231,8 +231,8 @@
   margin-top: 4rpx;
 }
 .od__party-call {
-  background: #fff4f0;
-  color: #ff6a3d;
+  background: #eef4ff;
+  color: #2f6fed;
   border-radius: 30rpx;
   font-size: 25rpx;
   padding: 12rpx 26rpx;
@@ -271,8 +271,8 @@
   z-index: 1;
 }
 .od__tl-dot.is-first {
-  background: #ff6a3d;
-  box-shadow: 0 0 0 6rpx rgba(255, 106, 61, 0.18);
+  background: #2f6fed;
+  box-shadow: 0 0 0 6rpx rgba(47, 111, 237, 0.18);
 }
 .od__tl-body {
   flex: 1;
@@ -371,7 +371,7 @@
   color: #1f2430;
 }
 .od__fin-val--hl {
-  color: #ff6a3d;
+  color: #2f6fed;
 }
 .od__fin-val--refund {
   color: #2f6fed;
@@ -429,7 +429,7 @@
 .od__pay-amount {
   font-size: 40rpx;
   font-weight: 800;
-  color: #ff6a3d;
+  color: #2f6fed;
 }
 .od__pay-btn {
   flex-shrink: 0;
@@ -445,7 +445,7 @@
 .od__budget-symbol {
   font-size: 32rpx;
   font-weight: 700;
-  color: #ff6a3d;
+  color: #2f6fed;
   margin-right: 10rpx;
 }
 .od__budget input {
@@ -547,9 +547,9 @@
   color: #5b6172;
 }
 .od__tag.is-on {
-  background: #fff4f0;
-  border-color: #ff6a3d;
-  color: #ff6a3d;
+  background: #eef4ff;
+  border-color: #2f6fed;
+  color: #2f6fed;
   font-weight: 600;
 }
 

@@ -12,7 +12,7 @@ import fs from 'fs';
 import crypto from 'crypto';
 import multer from 'multer';
 import { Op, Post, PostLike, User } from '../../db/models';
-import { badRequest, BizError } from '../../util/response';
+import { badRequest, notFound, BizError } from '../../util/response';
 import { notify } from './notification.service';
 import { NOTIFICATION_TYPE } from '../../constant/notification.constant';
 
@@ -170,6 +170,22 @@ export async function feed(userId: number | null, params: Record<string, any> = 
   });
   return { list, total: count, page: p, page_size: size };
 }
+
+/** 圈子详情：公开浏览，仅返回已通过审核的帖子 */
+export async function detail(userId: number | null, postId: number) {
+  if (!Number.isInteger(postId) || postId <= 0) throw notFound('帖子不存在');
+  const row = await Post.findByPk(postId, {
+    include: [{ model: User, as: 'p_user', attributes: ['id', 'name', 'avatar'] }],
+  });
+  if (!row || row.status !== 'approved') throw notFound('帖子不存在或未通过审核');
+  let liked = false;
+  if (userId) {
+    const like = await PostLike.findOne({ where: { post_id: postId, user_id: userId }, attributes: ['id'] });
+    liked = !!like;
+  }
+  const plain = row.get({ plain: true }) as unknown as Record<string, any>;
+  return { post: { ...formatPost(plain), liked } };
+ }
 
 /** 我的发布（全状态） */
 export async function mine(userId: number, params: Record<string, any> = {}) {

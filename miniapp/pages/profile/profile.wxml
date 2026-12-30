@@ -5,18 +5,32 @@
 
   <block wx:elif="{{user}}">
     <!-- 头部：头像 + 昵称 + 实名徽章 -->
+    <view class="pf__header-wrap">
     <view class="pf__head">
-      <button class="pf__avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
-        <image wx:if="{{_avatarUrl}}" class="pf__avatar-img" src="{{_avatarUrl}}" mode="aspectFill"></image>
-        <view wx:else class="pf__avatar">{{user.name ? user.name[0] : '友'}}</view>
-        <view class="pf__avatar-dot {{avatarUploading ? 'is-busy' : ''}}">{{avatarUploading ? '…' : '✎'}}</view>
-      </button>
-      <view class="pf__id">
-        <input class="pf__name-input" value="{{user.name}}" bindblur="onName" maxlength="20" placeholder="点击编辑昵称" placeholder-class="ph" />
-        <view class="pf__phone">{{user.real_name_status === 'approved' ? '✅ 已实名' : user.real_name_status === 'pending' ? '⏳ 实名审核中' : '未实名'}}
-          <text class="pf__phone-link" bindtap="goRealName">去认证 ›</text>
+      <view class="pf__person">
+        <button class="pf__avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
+          <image wx:if="{{_avatarUrl}}" class="pf__avatar-img" src="{{_avatarUrl}}" mode="aspectFill"></image>
+          <view wx:else class="pf__avatar">{{user.name ? user.name[0] : '友'}}</view>
+          <view class="pf__avatar-dot {{avatarUploading ? 'is-busy' : ''}}">{{avatarUploading ? '…' : '✎'}}</view>
+        </button>
+        <view class="pf__id">
+          <view class="pf__name-row">
+            <input class="pf__name-input" value="{{user.name}}" bindblur="onName" maxlength="20" placeholder="点击编辑昵称" placeholder-class="ph" />
+            <text class="pf__name-edit">✎</text>
+          </view>
+          <view class="pf__meta">
+            <view class="pf__rn {{user.real_name_status === 'approved' ? 'is-ok' : user.real_name_status === 'pending' ? 'is-pending' : ''}}">
+              <text>{{user.real_name_status === 'approved' ? '✓ 已实名' : user.real_name_status === 'pending' ? '审核中' : '未实名'}}</text>
+            </view>
+            <text class="pf__rn-link" wx:if="{{user.real_name_status !== 'approved'}}" bindtap="goRealName">去认证 ›</text>
+          </view>
         </view>
       </view>
+      <view class="pf__score-card" bindtap="goOptimize">
+        <view class="pf__score-line"><text class="pf__score-num">{{profile.score}}</text><text class="pf__score-unit">分</text></view>
+        <text class="pf__score-label">资料完整度</text>
+      </view>
+    </view>
     </view>
 
     <!-- 服务介绍 -->
@@ -52,7 +66,7 @@
     <view class="pf__assets">
       <view class="pf__asset" bindtap="goDevices">
         <view class="pf__asset-top">
-          <view class="pf__asset-icon pf__asset-icon--device">🚚</view>
+          <image class="pf__asset-icon pf__asset-icon--device" src="/assets/icons/mine-device.png" mode="aspectFit"></image>
           <text class="pf__asset-plus">＋</text>
         </view>
         <view class="pf__asset-title">作业设备</view>
@@ -60,7 +74,7 @@
       </view>
       <view class="pf__asset" bindtap="goPrefs">
         <view class="pf__asset-top">
-          <view class="pf__asset-icon pf__asset-icon--pref">🎯</view>
+          <image class="pf__asset-icon pf__asset-icon--pref" src="/assets/icons/mine-prefs.png" mode="aspectFit"></image>
           <text class="pf__asset-plus">＋</text>
         </view>
         <view class="pf__asset-title">需求偏好</view>
@@ -68,7 +82,7 @@
       </view>
       <view class="pf__asset" bindtap="goRegion">
         <view class="pf__asset-top">
-          <view class="pf__asset-icon pf__asset-icon--region">📍</view>
+          <image class="pf__asset-icon pf__asset-icon--region" src="/assets/icons/mine-region.png" mode="aspectFit"></image>
           <text class="pf__asset-plus">＋</text>
         </view>
         <view class="pf__asset-title">服务范围</view>
@@ -76,7 +90,7 @@
       </view>
       <view class="pf__asset" bindtap="goCredentials">
         <view class="pf__asset-top">
-          <view class="pf__asset-icon pf__asset-icon--cert">🎖️</view>
+          <image class="pf__asset-icon pf__asset-icon--cert" src="/assets/icons/mine-cert.png" mode="aspectFit"></image>
           <text class="pf__asset-plus">＋</text>
         </view>
         <view class="pf__asset-title">服务资质</view>

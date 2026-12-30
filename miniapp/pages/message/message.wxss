@@ -19,10 +19,10 @@
 }
 .msg__bar-read {
   padding: 12rpx 26rpx;
-  background: #fff4f0;
-  border: 2rpx solid #ffe1d7;
+  background: #eef4ff;
+  border: 2rpx solid #d8e5ff;
   border-radius: 28rpx;
-  color: #ff6a3d;
+  color: #2f6fed;
   font-size: 25rpx;
   font-weight: 600;
   line-height: 1.2;
@@ -33,7 +33,7 @@
   color: #b6bbc6;
 }
 .msg__bar-read:active {
-  background: #ffe1d7;
+  background: #d8e5ff;
 }
 
 .msg__item {
@@ -46,7 +46,7 @@
 }
 .msg__item.is-unread {
   background: #ffffff;
-  box-shadow: inset 6rpx 0 0 #ff6a3d;
+  box-shadow: inset 6rpx 0 0 #2f6fed;
 }
 .msg__dot {
   flex-shrink: 0;
@@ -69,7 +69,7 @@
   color: #1f2430;
 }
 .msg__item.is-unread .msg__title {
-  color: #ff6a3d;
+  color: #2f6fed;
 }
 .msg__content {
   margin-top: 8rpx;
@@ -89,6 +89,6 @@
 }
 .msg__link {
   font-size: 23rpx;
-  color: #ff6a3d;
+  color: #2f6fed;
   font-weight: 600;
 }

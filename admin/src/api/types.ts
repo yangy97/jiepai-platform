@@ -1,12 +1,25 @@
 /** 与后端共享的数据类型（字段以 docs/API.md + server schema.sql 为准） */
 
 /** 登录用户 */
+export type AdminRole = 'super_admin' | 'admin'
+
 export interface User {
   id: number
   phone: string
   name: string
   avatar: string
-  role: 'admin' | 'customer' | 'worker'
+  role: AdminRole | 'customer' | 'worker'
+  admin_pages?: string[]
+}
+
+/** 普通管理员账号 */
+export interface AdminUser {
+  id: number
+  phone: string
+  name: string
+  status: number
+  admin_pages: string[]
+  created_at: string
 }
 
 /** 登录返回 */

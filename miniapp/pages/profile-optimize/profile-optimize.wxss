@@ -3,7 +3,7 @@
   margin: 24rpx;
   padding: 48rpx 32rpx 40rpx;
   text-align: center;
-  background: linear-gradient(135deg, #fff3ec, #ffe8dd);
+  background: linear-gradient(135deg, #eef4ff, #d8e5ff);
   border-radius: 20rpx;
 }
 
@@ -14,18 +14,18 @@
   border-radius: 50%;
   background:
     radial-gradient(closest-side, #fff7f2 78%, transparent 79% 100%),
-    conic-gradient(#ff6a3d 0deg, #ffd2bd 0deg);
+    conic-gradient(#2f6fed 0deg, #c7d8ff 0deg);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 10rpx 30rpx rgba(255, 106, 61, 0.2);
+  box-shadow: 0 10rpx 30rpx rgba(47, 111, 237, 0.2);
 }
 
 .po__score {
   font-size: 68rpx;
   font-weight: 800;
-  color: #ff5a2b;
+  color: #1d4ed8;
   line-height: 1;
 }
 
@@ -86,7 +86,7 @@
   width: 14rpx;
   height: 14rpx;
   margin-top: 14rpx;
-  background: #ff6a3d;
+  background: #2f6fed;
   border-radius: 50%;
   flex-shrink: 0;
 }
@@ -102,7 +102,7 @@
   padding: 12rpx 26rpx;
   font-size: 25rpx;
   font-weight: 600;
-  color: #ff6a3d;
-  border: 2rpx solid #ff6a3d;
+  color: #2f6fed;
+  border: 2rpx solid #2f6fed;
   border-radius: 999rpx;
 }

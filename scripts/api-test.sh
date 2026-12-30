@@ -4,7 +4,7 @@
 set -e
 PASS=0; FAIL=0
 SRV_DIR="$(cd "$(dirname "$0")/.." && pwd)/server"
-BASE=http://127.0.0.1:7010/api
+BASE=${BASE:-http://127.0.0.1:7010/api}
 
 cd "$SRV_DIR"
 if [ -z "$KEEP_DB" ]; then
@@ -33,12 +33,23 @@ j() { python3 -c "import sys,json;d=json.load(sys.stdin);print(eval(sys.argv[1],
 
 # --- 登录 ---
 ADMIN=$(curl -s -X POST $BASE/auth/login -H 'Content-Type: application/json' -d '{"phone":"13900000000","password":"admin123"}')
-check "运营登录" '"role":"admin"' "$ADMIN"
+check "超级管理员登录" '"role":"super_admin"' "$ADMIN"
 AT=$(echo "$ADMIN" | j "d['data']['token']")
+
+NORMAL_ADMIN=$(curl -s -X POST $BASE/auth/login -H 'Content-Type: application/json' -d '{"phone":"13900000010","password":"admin123"}')
+check "普通管理员登录" '"role":"admin"' "$NORMAL_ADMIN"
+NAT=$(echo "$NORMAL_ADMIN" | j "d['data']['token']")
+
+LIMITED_ADMIN=$(curl -s -X POST $BASE/auth/login -H 'Content-Type: application/json' -d '{"phone":"13900000011","password":"admin123"}')
+check "受限体验管理员登录" '"role":"admin"' "$LIMITED_ADMIN"
+LAT=$(echo "$LIMITED_ADMIN" | j "d['data']['token']")
+LIMITED_PAGES=$(echo "$LIMITED_ADMIN" | python3 -c "import sys,json; print(','.join(json.load(sys.stdin)['data']['user']['admin_pages']))")
+if [ "$LIMITED_PAGES" = "dashboard,orders,posts" ]; then PASS=$((PASS+1)); echo "✅ 受限管理员页面权限返回"; else FAIL=$((FAIL+1)); echo "❌ 受限管理员页面权限=$LIMITED_PAGES"; fi
 
 CUST=$(curl -s -X POST $BASE/auth/login -H 'Content-Type: application/json' -d '{"phone":"13800000001","password":"123456"}')
 check "客户登录" '"role":"customer"' "$CUST"
 CT=$(echo "$CUST" | j "d['data']['token']")
+CUST_ID=$(echo "$CUST" | j "d['data']['user']['id']")
 
 WORK=$(curl -s -X POST $BASE/auth/login -H 'Content-Type: application/json' -d '{"phone":"13800000011","password":"123456"}')
 check "师傅登录(验证码)" '"role":"worker"' "$WORK"
@@ -53,6 +64,13 @@ check "未登录 401" '"code":401' "$NOAUTH"
 # --- 首页 / 类目 ---
 HOME_DATA=$(curl -s $BASE/home)
 check "首页数据" '"categories"' "$HOME_DATA"
+POSTS=$(curl -s "$BASE/posts?page=1&page_size=10")
+check "圈子公开可见" '"total"' "$POSTS"
+POST_ID=$(echo "$POSTS" | python3 -c "import sys,json; print(json.load(sys.stdin)['data']['list'][0]['id'])")
+VIDEO_ID=$(echo "$POSTS" | python3 -c "import sys,json; print(next(p['id'] for p in json.load(sys.stdin)['data']['list'] if p.get('media_type')=='video'))")
+check "圈子详情公开" '"post"' "$(curl -s "$BASE/posts/$POST_ID")"
+check "圈子视频详情" '"video"' "$(curl -s "$BASE/posts/$VIDEO_ID")"
+check "圈子无效详情 404" '"code":404' "$(curl -s "$BASE/posts/999999")"
 CATS=$(curl -s $BASE/categories)
 check "类目列表" '"name"' "$CATS"
 CID=$(echo "$CATS" | j "d['data']['list'][0]['id']")
@@ -86,6 +104,33 @@ check "派单指定师傅" '"worker_name":"李建国"' "$DISP"
 # --- 非管理员访问管理端 ---
 FORBID=$(curl -s $BASE/admin/dashboard -H "Authorization: Bearer $CT")
 check "客户访问管理端 403" '"code":403' "$FORBID"
+check "普通管理员可访问概览" '"trend"' "$(curl -s $BASE/admin/dashboard -H "Authorization: Bearer $NAT")"
+check "普通管理员可访问订单" '"page_size"' "$(curl -s "$BASE/admin/orders?page=1" -H "Authorization: Bearer $NAT")"
+check "普通管理员可访问圈子审核" '"total"' "$(curl -s "$BASE/admin/posts?page=1" -H "Authorization: Bearer $NAT")"
+check "普通管理员禁止结算中心" '"code":403' "$(curl -s "$BASE/admin/wallets?page=1" -H "Authorization: Bearer $NAT")"
+check "普通管理员禁止结算流水" '"code":403' "$(curl -s "$BASE/admin/wallet-logs?page=1" -H "Authorization: Bearer $NAT")"
+check "普通管理员禁止服务类目" '"code":403' "$(curl -s $BASE/admin/categories -H "Authorization: Bearer $NAT")"
+check "普通管理员禁止平台规则" '"code":403' "$(curl -s "$BASE/admin/rules?page=1" -H "Authorization: Bearer $NAT")"
+check "受限管理员可访问订单" '"page_size"' "$(curl -s "$BASE/admin/orders?page=1" -H "Authorization: Bearer $LAT")"
+check "受限管理员可访问圈子" '"total"' "$(curl -s "$BASE/admin/posts?page=1" -H "Authorization: Bearer $LAT")"
+check "受限管理员禁止师傅页面" '"code":403' "$(curl -s "$BASE/admin/workers?page=1" -H "Authorization: Bearer $LAT")"
+check "受限管理员禁止客户页面" '"code":403' "$(curl -s "$BASE/admin/customers?page=1" -H "Authorization: Bearer $LAT")"
+check "受限管理员禁止结算页面" '"code":403' "$(curl -s "$BASE/admin/wallets?page=1" -H "Authorization: Bearer $LAT")"
+
+# 超级管理员维护普通管理员账号与页面权限
+ADMIN_USERS=$(curl -s $BASE/admin/admin-users -H "Authorization: Bearer $AT")
+check "超级管理员可访问账号管理" '"admin_pages"' "$ADMIN_USERS"
+check "普通管理员禁止账号管理" '"code":403' "$(curl -s $BASE/admin/admin-users -H "Authorization: Bearer $NAT")"
+LIMITED_ID=$(echo "$ADMIN_USERS" | python3 -c "import sys,json; print(next(u['id'] for u in json.load(sys.stdin)['data']['list'] if u['phone']=='13900000011'))")
+check "修改管理员页面权限" '"workers"' "$(curl -s -X PUT $BASE/admin/admin-users/$LIMITED_ID/pages -H "Authorization: Bearer $AT" -H 'Content-Type: application/json' -d '{"admin_pages":["dashboard","workers"]}')"
+check "页面权限实时生效-订单禁用" '"code":403' "$(curl -s "$BASE/admin/orders?page=1" -H "Authorization: Bearer $LAT")"
+check "页面权限实时生效-师傅启用" '"real_name"' "$(curl -s "$BASE/admin/workers?page=1" -H "Authorization: Bearer $LAT")"
+curl -s -X PUT $BASE/admin/admin-users/$LIMITED_ID/pages -H "Authorization: Bearer $AT" -H 'Content-Type: application/json' -d '{"admin_pages":["dashboard","orders","posts"]}' >/dev/null
+NEW_ADMIN=$(curl -s -X POST $BASE/admin/admin-users -H "Authorization: Bearer $AT" -H 'Content-Type: application/json' -d '{"phone":"13900000012","name":"权限测试管理员","password":"admin123","admin_pages":["dashboard","orders"]}')
+check "新增普通管理员" '"phone":"13900000012"' "$NEW_ADMIN"
+NEW_ADMIN_ID=$(echo "$NEW_ADMIN" | j "d['data']['user']['id']")
+curl -s -X PATCH $BASE/admin/admin-users/$NEW_ADMIN_ID -H "Authorization: Bearer $AT" -H 'Content-Type: application/json' -d '{"status":0}' >/dev/null
+check "停用管理员后登录 401" '"code":401' "$(curl -s -X POST $BASE/auth/login -H 'Content-Type: application/json' -d '{"phone":"13900000012","password":"admin123"}')"
 
 # --- 师傅流程 ---
 ACC=$(curl -s -X POST $BASE/orders/$OID/accept -H "Authorization: Bearer $WT")
@@ -165,14 +210,13 @@ WLOGS=$(curl -s $BASE/admin/wallet-logs -H "Authorization: Bearer $AT")
 check "流水列表" '"balance_after"' "$WLOGS"
 
 # --- 师傅审核 ---
-WL=$(curl -s "$BASE/admin/workers?status=pending" -H "Authorization: Bearer $AT")
-PENDID=$(echo "$WL" | j "d['data']['list'][0]['id']")
-if [ "$PENDID" != "None" ] && [ -n "$PENDID" ]; then
-  AUD=$(curl -s -X POST $BASE/admin/workers/$PENDID/audit -H "Authorization: Bearer $AT" -H 'Content-Type: application/json' -d '{"status":"approved","remark":"资料齐全"}')
-  check "师傅审核通过" '"status":"approved"' "$AUD"
-else
-  echo "ℹ️  没有待审核师傅（跳过）"
-fi
+AUDIT_REG=$(curl -s -X POST $BASE/auth/register -H 'Content-Type: application/json' -d '{"phone":"13800000097","code":"123456","password":"Audit123!","name":"审核测试师傅","role":"worker"}')
+AUDIT_TOKEN=$(echo "$AUDIT_REG" | j "d['data']['token']")
+AUDIT_APPLY=$(curl -s -X POST $BASE/worker/apply -H "Authorization: Bearer $AUDIT_TOKEN" -H 'Content-Type: application/json' -d "{\"real_name\":\"审核测试师傅\",\"id_card\":\"440301199001011235\",\"region\":\"宝安区\",\"skills\":[$CID],\"years\":2,\"bio\":\"用于审核回归\"}")
+check "临时师傅入驻待审" '"status":"pending"' "$AUDIT_APPLY"
+AUDIT_ID=$(echo "$AUDIT_APPLY" | j "d['data']['worker']['id']")
+AUD=$(curl -s -X POST $BASE/admin/workers/$AUDIT_ID/audit -H "Authorization: Bearer $AT" -H 'Content-Type: application/json' -d '{"status":"approved","remark":"资料齐全"}')
+check "师傅审核通过" '"status":"approved"' "$AUD"
 
 # --- 入驻申请 ---
 # 注册密码须满足复杂度（docs/changes/014）：≥8 位 + 字母/数字/符号
@@ -254,6 +298,7 @@ PID2=$(echo "$P_ORD" | j "d['data']['order']['id']")
 # 2) 未支付不可退款
 UNP_REF=$(curl -s -X POST $BASE/admin/orders/$PID2/refund -H "Authorization: Bearer $AT")
 check "未支付退款 409" '无需退款' "$UNP_REF"
+check "普通管理员禁止手动退款" '"code":403' "$(curl -s -X POST $BASE/admin/orders/$PID2/refund -H "Authorization: Bearer $NAT")"
 
 # 3) 发起支付（mock 直接成功）
 PAY1=$(curl -s -X POST $BASE/pay/orders/$PID2 -H "Authorization: Bearer $CT" -H 'Content-Type: application/json' -d '{"code":""}')
@@ -379,9 +424,9 @@ RN=$(curl -s -X POST $BASE/user/real-name -H "Authorization: Bearer $CT" -H 'Con
 check "实名提交待审" '"status":"pending"' "$RN"
 check "实名重复提交 400" '"code":400' "$(curl -s -X POST $BASE/user/real-name -H "Authorization: Bearer $CT" -H 'Content-Type: application/json' \
   -d '{"real_name":"王五","id_card":"440301199001011234"}')"
-check "实名驳回缺原因 400" '"code":400' "$(curl -s -X POST $BASE/admin/users/2/real-name-audit -H "Authorization: Bearer $AT" -H 'Content-Type: application/json' -d '{"action":"reject"}')"
-check "实名审核通过" '"real_name_status":"approved"' "$(curl -s -X POST $BASE/admin/users/2/real-name-audit -H "Authorization: Bearer $AT" -H 'Content-Type: application/json' -d '{"action":"approve"}')"
-check "实名重复审核 409" '"code":409' "$(curl -s -X POST $BASE/admin/users/2/real-name-audit -H "Authorization: Bearer $AT" -H 'Content-Type: application/json' -d '{"action":"approve"}')"
+check "实名驳回缺原因 400" '"code":400' "$(curl -s -X POST $BASE/admin/users/$CUST_ID/real-name-audit -H "Authorization: Bearer $AT" -H 'Content-Type: application/json' -d '{"action":"reject"}')"
+check "实名审核通过" '"real_name_status":"approved"' "$(curl -s -X POST $BASE/admin/users/$CUST_ID/real-name-audit -H "Authorization: Bearer $AT" -H 'Content-Type: application/json' -d '{"action":"approve"}')"
+check "实名重复审核 409" '"code":409' "$(curl -s -X POST $BASE/admin/users/$CUST_ID/real-name-audit -H "Authorization: Bearer $AT" -H 'Content-Type: application/json' -d '{"action":"approve"}')"
 check "客户列表带实名状态" '"real_name_status":"approved"' "$(curl -s "$BASE/admin/customers?page=1" -H "Authorization: Bearer $AT")"
 
 # 作业设备：新增 → 列表 → 参数校验 → 删除
@@ -410,6 +455,8 @@ check "客户设需求偏好 400" '"code":400' "$(curl -s -X PUT $BASE/worker/pr
   -d '{"category_ids":[1]}')"
 check "师傅设服务范围成功" '"region"' "$(curl -s -X PUT $BASE/worker/region -H "Authorization: Bearer $NWT" -H 'Content-Type: application/json' \
   -d '{"regions":["广东省 深圳市","广东省 广州市"]}')"
+check "师傅设服务范围超过 5 个 400" '"code":400' "$(curl -s -X PUT $BASE/worker/region -H "Authorization: Bearer $NWT" -H 'Content-Type: application/json' \
+  -d '{"regions":["深圳市","广州市","东莞市","佛山市","珠海市","惠州市"]}')"
 check "师傅设需求偏好成功" '"pref_categories"' "$(curl -s -X PUT $BASE/worker/prefs -H "Authorization: Bearer $NWT" -H 'Content-Type: application/json' \
   -d '{"category_ids":[17,18]}')"
 check "师傅档案回读偏好" '"is_worker":true' "$(curl -s $BASE/user/profile -H "Authorization: Bearer $NWT")"

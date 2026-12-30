@@ -8,7 +8,7 @@
   margin: 20rpx 24rpx 0;
   padding: 34rpx 32rpx;
   border-radius: 16rpx;
-  background: linear-gradient(135deg, #ff8a5c, #ff6a3d);
+  background: linear-gradient(135deg, #5b8cff, #2f6fed);
   color: #ffffff;
 }
 .wa__hero-title {
@@ -50,7 +50,7 @@
 }
 .wa__skills-count {
   font-size: 24rpx;
-  color: #ff6a3d;
+  color: #2f6fed;
 }
 .wa__skills {
   display: flex;
@@ -72,8 +72,8 @@
   margin-right: 0;
 }
 .wa__skill.is-active {
-  background: #fff4f0;
-  border-color: #ff6a3d;
+  background: #eef4ff;
+  border-color: #2f6fed;
 }
 .wa__skill-icon {
   font-size: 34rpx;
@@ -84,11 +84,11 @@
   font-size: 26rpx;
 }
 .wa__skill.is-active .wa__skill-name {
-  color: #ff6a3d;
+  color: #2f6fed;
   font-weight: 700;
 }
 .wa__skill-check {
-  color: #ff6a3d;
+  color: #2f6fed;
   font-weight: 800;
   font-size: 28rpx;
 }

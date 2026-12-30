@@ -1,5 +1,6 @@
 {
   "navigationBarTitleText": "接派·上门服务",
+  "navigationStyle": "custom",
   "enablePullDownRefresh": true,
   "backgroundTextStyle": "dark",
   "usingComponents": {

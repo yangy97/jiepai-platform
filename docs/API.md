@@ -44,7 +44,7 @@ Authorization: Bearer <token>
 
 ### 其它枚举
 
-- 用户角色 `user.role`：`admin` 运营后台 | `customer` 客户 | `worker` 师傅
+- 用户角色 `user.role`：`super_admin` 超级管理员 | `admin` 普通管理员 | `customer` 客户 | `worker` 师傅
 - 师傅认证 `worker.status`：`pending` 待审核 | `approved` 已认证 | `rejected` 已驳回 | `disabled` 已停用
 - 钱包流水 `type`：`income` 收入 | `withdraw` 提现 | `refund` 退款
 - 支付状态 `order.pay_status`：`unpaid` 待支付 | `paid` 已支付 | `refunded` 已退款
@@ -186,7 +186,7 @@ Authorization: Bearer <token>
 | GET | `/api/pay/orders/:id` | 需登录 | 查询支付状态 → `{ order: { id, pay_status, pay_status_text, paid_at } }` |
 | POST | `/api/orders/:id/dispatch` | admin | `{ worker_id }`，`pending → dispatched` → `{ order }`（也用于改派 `dispatched`） |
 | POST | `/api/orders/:id/handling` | admin | `{ action: "start"\|"finish"\|"confirm"\|"cancel", price?, reason? }` 运营代操作 → `{ order }` |
-| POST | `/api/admin/orders/:id/refund` | admin | **整单退款**（仅 `paid`），入参 `{ amount?, reason? }`（缺省=全额）→ 置 `refunded` 并落 `refund_amount/refund_reason`；真实模式调微信退款 API，mock 直接落库 → `{ order }`；重复退款 `409`；`paid+completed` `409 已结算入账，请走线下退款` |
+| POST | `/api/admin/orders/:id/refund` | super_admin | **整单退款**（仅 `paid`），入参 `{ amount?, reason? }`（缺省=全额）→ 置 `refunded` 并落 `refund_amount/refund_reason`；真实模式调微信退款 API，mock 直接落库 → `{ order }`；重复退款 `409`；`paid+completed` `409 已结算入账，请走线下退款` |
 
 **`PayParams`（`POST /api/pay/orders/:id` 响应）**：
 
@@ -255,7 +255,8 @@ Authorization: Bearer <token>
 |---|---|---|---|
 | POST | `/api/upload/media` | 需登录 | multipart（字段名 `file`，`wx.uploadFile`）→ `{ url, type: "image"\|"video" }`。图片 `png/jpg/gif/webp` ≤5MB；视频 `mp4/mov` ≤50MB；mimetype 非法 400 |
 | POST | `/api/posts` | 需登录 | `{ content(1-500字), media_type: "image"\|"video", images?: string[](≤6, image 时), video?: string(video 时), location?, tags?: string[](≤8) }` → 落库 `status=pending`，`{ post, audit }` |
-| GET | `/api/posts` | 需登录 | 圈子分页（仅 `approved`）：`Post[]` 含 `author{id,name,avatar}` 与当前用户 `liked` 标记 |
+| GET | `/api/posts` | 公开（可选登录） | 圈子分页（仅 `approved`）：`Post[]` 含 `author{id,name,avatar}`；登录时附带当前用户 `liked` 标记 |
+| GET | `/api/posts/:id` | 公开（可选登录） | 圈子详情（仅 `approved`）→ `{ post: Post & { liked } }`；不存在或未审核 → `404` |
 | GET | `/api/posts/mine` | 需登录 | 我的发布（全状态，含 `status/reject_reason`，供作者查看审核结果） |
 | POST | `/api/posts/:id/like` | 需登录 | 点赞/取消（幂等切换）→ `{ liked, likes_count }`；仅 `approved` 可赞 |
 
@@ -274,13 +275,15 @@ Authorization: Bearer <token>
 | GET | `/api/user/credentials` | 需登录 | → `{ list }`（user 级） |
 | POST | `/api/user/credentials` | 需登录 | `{ ctype*, title?, image* }`（ctype ∈ `credential_types`）→ `{ credential }` |
 | DELETE | `/api/user/credentials/:id` | 需登录 | → `{ ok:true }`（仅本人） |
-| PUT | `/api/worker/region` | worker | `{ regions: string[] }`(≤20) → `{ region }`（顿号拼接）；未入驻 → `400` |
+| PUT | `/api/worker/region` | worker | `{ regions: string[] }`(≤5) → `{ region }`（顿号拼接）；未入驻 → `400` |
 | PUT | `/api/worker/prefs` | worker | `{ category_ids: number[] }`(≤10) → `{ pref_categories }`；未入驻 → `400` |
 | GET | `/api/rules` | 需登录 | 平台规则（仅 `approved`，`is_default` 置顶）→ `{ list: [{ id, category, category_text, title, content, is_default, updated_at }] }` |
 
 `credential_types`：`["CAAC", "UTC", "运营合格证", "营业执照", "其他"]`。
 
-### 5. 管理端 `/api/admin/*`（全部需 `role=admin`）
+### 5. 管理端 `/api/admin/*`（需 `admin` 或 `super_admin`）
+
+普通管理员按 `users.admin_pages` 中授权的页面访问接口，默认仅概览、订单、师傅、客户、圈子审核；结算中心、平台规则、服务类目默认不开放，但超级管理员可单独授权。手动退款仅 `super_admin` 可调用。详见 [ADMIN_ROLES.md](ADMIN_ROLES.md)。
 
 | 方法 | 路径 | 说明 |
 |---|---|---|
@@ -295,25 +298,29 @@ Authorization: Bearer <token>
 | POST | `/api/admin/workers/:id/audit` | `{ status: "approved"\|"rejected", remark? }` |
 | PATCH | `/api/admin/workers/:id` | `{ status: "disabled"\|"enabled" }` 停用/启用 |
 | GET | `/api/admin/customers` | `?keyword=&page=` 客户分页（含订单数、消费额） |
-| GET | `/api/admin/categories` | 全量类目（含下架） |
-| POST | `/api/admin/categories` | `{ name, icon, min_price, unit, description, sort, status }` |
-| PUT | `/api/admin/categories/:id` | 同上 |
-| DELETE | `/api/admin/categories/:id` | 有关联订单时返回 `409` |
-| GET | `/api/admin/wallets` | 师傅钱包分页 `?keyword=` |
-| GET | `/api/admin/wallet-logs` | 全平台流水分页 `?user_id=&type=` |
+| GET | `/api/admin/categories` | 全量类目（含下架，需 `categories` 页面权限） |
+| POST | `/api/admin/categories` | `{ name, icon, min_price, unit, description, sort, status }`（需 `categories` 页面权限） |
+| PUT | `/api/admin/categories/:id` | 同上（需 `categories` 页面权限） |
+| DELETE | `/api/admin/categories/:id` | 有关联订单时返回 `409`（需 `categories` 页面权限） |
+| GET | `/api/admin/wallets` | 师傅钱包分页 `?keyword=`（需 `wallets` 页面权限） |
+| GET | `/api/admin/wallet-logs` | 全平台流水分页 `?user_id=&type=`（需 `wallets` 页面权限） |
 | GET | `/api/admin/notifications` | 全站通知分页（运营查看用，可选） |
 | POST | `/api/admin/workers/:id/unrestrict` | 手动解除接单限制（恢复 `restricted=0`） |
 | POST | `/api/admin/customers/:id/unrestrict` | 手动解除下单限制 |
 | GET | `/api/admin/posts` | 圈子分页 `?status=pending\|approved\|rejected=&keyword=&page=`（含作者姓名/手机号） |
 | POST | `/api/admin/posts/:id/audit` | `{ action: "approve"\|"reject", reason? }`；仅 `pending` 可审（重复审 409）；驳回必填原因；结果站内通知作者（`type=post_audit`） |
-| GET | `/api/admin/rules` | 平台规则分页（全状态）`?status=&category=&page=`（docs/changes/013） |
-| POST | `/api/admin/rules` | `{ category, title, content }` → 新增规则，落 `status=pending` |
-| PUT | `/api/admin/rules/:id` | 编辑规则（重置为 `pending` 重新审核） |
-| POST | `/api/admin/rules/:id/audit` | `{ action: "approve"\|"reject", reason? }`；仅 `pending` 可审（重复审 409）；驳回必填原因 |
-| POST | `/api/admin/rules/:id/default` | 设为默认规则（仅 `approved`，`is_default` 全表互斥唯一） |
+| GET | `/api/admin/rules` | 平台规则分页（全状态）`?status=&category=&page=`（需 `rules` 页面权限，docs/changes/013） |
+| POST | `/api/admin/rules` | `{ category, title, content }` → 新增规则，落 `status=pending`（需 `rules` 页面权限） |
+| PUT | `/api/admin/rules/:id` | 编辑规则（重置为 `pending` 重新审核，需 `rules` 页面权限） |
+| POST | `/api/admin/rules/:id/audit` | `{ action: "approve"\|"reject", reason? }`；仅 `pending` 可审（重复审 409）；驳回必填原因（需 `rules` 页面权限） |
+| POST | `/api/admin/rules/:id/default` | 设为默认规则（仅 `approved`，`is_default` 全表互斥唯一，需 `rules` 页面权限） |
 | POST | `/api/admin/users/:id/real-name-audit` | 实名审核（users.id，客户/师傅通用，docs/changes/015）：`{ action: "approve"\|"reject", reason? }`；仅 `pending` 可审（重复审 409）；驳回必填原因 |
 | GET | `/api/admin/customers` | 客户列表行含 `real_name / real_name_status / real_name_reason` |
 | GET | `/api/admin/workers` | 师傅列表行含账号 `real_name_status` |
+| GET | `/api/admin/admin-users` | 普通管理员账号列表（仅 `super_admin`） |
+| POST | `/api/admin/admin-users` | 新增普通管理员 `{ phone, name, password, admin_pages: string[] }`（仅 `super_admin`） |
+| PATCH | `/api/admin/admin-users/:id` | 修改名称/密码/状态 `{ name?, password?, status? }`（仅 `super_admin`） |
+| PUT | `/api/admin/admin-users/:id/pages` | 修改可见页面 `{ admin_pages: string[] }`（仅 `super_admin`） |
 
 `Notification`：`{ id, order_id, type, title, content, is_read, created_at }`，`type` 见 `DESIGN-phase2.md` §3.2 事件表。
 
@@ -321,11 +328,15 @@ Authorization: Bearer <token>
 
 | 角色 | 手机号 | 密码 | 说明 |
 |---|---|---|---|
-| 运营 | 13900000000 | admin123 | 管理端登录 |
+| 超级管理员 | 13900000000 | admin123 | 管理端完整权限 |
+| 普通管理员 | 13900000010 | admin123 | 管理端日常运营权限 |
+| 受限体验管理员 | 13900000011 | admin123 | 仅概览、订单、圈子审核 |
 | 客户 | 13800000001 | 123456 | 小程序下单 |
 | 客户 | 13800000002 | 123456 | 小程序下单 |
+| 客户 | 13800000003 | 123456 | 小程序下单 |
 | 师傅 | 13800000011 | 123456 | 已认证，可抢单 |
 | 师傅 | 13800000012 | 123456 | 已认证，可抢单 |
 | 师傅 | 13800000013 | 123456 | 待审核，演示审核流程 |
+| 师傅 | 13800000015 | 123456 | 待审核，小程序登录页快捷体验 |
 
 小程序登录页提供「验证码登录（123456）」与快捷填充按钮。

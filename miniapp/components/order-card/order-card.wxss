@@ -130,5 +130,5 @@
 .order-card__price-val {
   font-size: 34rpx;
   font-weight: 700;
-  color: #ff6a3d;
+  color: #2f6fed;
 }

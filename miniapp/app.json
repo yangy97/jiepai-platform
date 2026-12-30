@@ -3,6 +3,7 @@
   "pages/index/index",
   "pages/circle/circle",
   "pages/circle-publish/circle-publish",
+   "pages/circle-detail/circle-detail",
   "pages/order-list/order-list",
   "pages/mine/mine",
   "pages/login/login",
@@ -22,14 +23,14 @@
  ],
  "window": {
   "navigationBarTitleText": "接派·上门服务",
-  "navigationBarBackgroundColor": "#ff6a3d",
+  "navigationBarBackgroundColor": "#2f6fed",
   "navigationBarTextStyle": "white",
   "backgroundColor": "#f5f6f8",
   "backgroundTextStyle": "dark"
  },
  "tabBar": {
   "color": "#8a90a0",
-  "selectedColor": "#ff6a3d",
+  "selectedColor": "#2f6fed",
   "backgroundColor": "#ffffff",
   "borderStyle": "black",
   "list": [

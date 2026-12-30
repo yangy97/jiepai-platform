@@ -1,23 +1,78 @@
-<!-- pages/profile-devices/profile-devices.wxml —— 作业设备（图10） -->
+<!-- pages/profile-devices/profile-devices.wxml —— 作业设备（同页新增，不使用弹窗） -->
 <view class="page pdv">
 
-  <view class="pdv__bar">
-    <text class="pdv__bar-title">我的作业设备</text>
-    <view class="pdv__add" bindtap="openAdd">＋ 新增设备</view>
+  <view class="pdv__hero">
+    <view class="pdv__hero-icon">🚚</view>
+    <view class="pdv__hero-copy">
+      <view class="pdv__hero-title">我的作业设备</view>
+      <view class="pdv__hero-desc">完善设备信息，让客户更了解你的作业能力</view>
+    </view>
+    <view class="pdv__hero-count">{{list.length}} 台</view>
+  </view>
+
+  <!-- 同页新增表单 -->
+  <view class="pdv__form-card">
+    <view class="pdv__form-head">
+      <view class="pdv__form-mark">＋</view>
+      <view>
+        <view class="pdv__form-title">新增设备</view>
+        <view class="pdv__form-sub">填写设备参数，保存后立即展示在下方</view>
+      </view>
+    </view>
+
+    <view class="pdv__field">
+      <view class="pdv__label">品牌 <text class="pdv__req">*</text></view>
+      <input class="pdv__input" placeholder="如：大疆 / 极飞 / 中测" placeholder-class="ph"
+             data-key="brand" value="{{form.brand}}" bindinput="onField" maxlength="20" />
+    </view>
+    <view class="pdv__field">
+      <view class="pdv__label">型号 <text class="pdv__req">*</text></view>
+      <input class="pdv__input" placeholder="如：T100S / FC100" placeholder-class="ph"
+             data-key="model" value="{{form.model}}" bindinput="onField" maxlength="20" />
+    </view>
+    <view class="pdv__form-row">
+      <view class="pdv__field pdv__field--half">
+        <view class="pdv__label">最大载重（公斤）</view>
+        <input class="pdv__input" type="digit" placeholder="如：50" placeholder-class="ph"
+               data-key="max_load" value="{{form.max_load}}" bindinput="onField" maxlength="8" />
+      </view>
+      <view class="pdv__field pdv__field--half">
+        <view class="pdv__label">最大飞行距离（公里）</view>
+        <input class="pdv__input" type="digit" placeholder="如：20" placeholder-class="ph"
+               data-key="max_range" value="{{form.max_range}}" bindinput="onField" maxlength="8" />
+      </view>
+    </view>
+    <view class="pdv__field">
+      <view class="pdv__label">备注</view>
+      <textarea class="pdv__textarea" placeholder="数量 / 挂载 / 保险 / 作业场景…" placeholder-class="ph"
+                data-key="remark" value="{{form.remark}}" bindinput="onField" maxlength="60" />
+    </view>
+    <button class="btn btn--primary btn--block pdv__save" bindtap="submit" disabled="{{submitting}}">
+      {{submitting ? '保存中…' : '保存设备'}}
+    </button>
+  </view>
+
+  <view class="pdv__list-head">
+    <text class="pdv__list-title">设备列表</text>
+    <text class="pdv__list-count">共 {{list.length}} 台</text>
   </view>
 
   <view class="loading" wx:if="{{loading}}"><view class="loading__spin"></view>加载中…</view>
 
-  <view class="empty" wx:elif="{{list.length === 0}}">
-    <text class="empty__icon">🚚</text>
-    <text class="empty__text">还没有添加作业设备</text>
-    <button class="btn btn--primary btn--sm empty__btn" bindtap="openAdd">去添加</button>
+  <view class="pdv__empty" wx:elif="{{list.length === 0}}">
+    <view class="pdv__empty-icon">🚁</view>
+    <view class="pdv__empty-title">还没有添加作业设备</view>
+    <view class="pdv__empty-desc">在上方填写第一台设备，完善你的服务主页</view>
   </view>
 
   <block wx:else>
     <view class="pdv__card" wx:for="{{list}}" wx:key="id">
       <view class="pdv__card-head">
-        <view class="pdv__name">{{item.brand}} {{item.model}}</view>
+        <view class="pdv__card-icon">🚚</view>
+        <view class="pdv__card-title">
+          <view class="pdv__name">{{item.brand}} {{item.model}}</view>
+          <view class="pdv__card-sub">作业设备</view>
+        </view>
         <text class="pdv__del" data-id="{{item.id}}" bindtap="remove">删除</text>
       </view>
       <view class="pdv__specs">
@@ -37,48 +92,4 @@
       <view class="pdv__remark" wx:if="{{item.remark}}">备注：{{item.remark}}</view>
     </view>
   </block>
-
-  <!-- 新增设备弹层（图10 表单） -->
-  <view class="mask" wx:if="{{showAdd}}" bindtap="closeAdd"></view>
-  <view class="sheet" wx:if="{{showAdd}}">
-    <view class="sheet__title">新增设备</view>
-    <view class="form-item">
-      <view class="form-item__label form-item__label--req">品牌</view>
-      <view class="form-item__control">
-        <input class="pdv__input" placeholder="如：大疆 / 极飞 / 中测" placeholder-class="ph"
-               data-key="brand" value="{{form.brand}}" bindinput="onField" maxlength="20" />
-      </view>
-    </view>
-    <view class="form-item">
-      <view class="form-item__label form-item__label--req">型号</view>
-      <view class="form-item__control">
-        <input class="pdv__input" placeholder="如：T100S / FC100" placeholder-class="ph"
-               data-key="model" value="{{form.model}}" bindinput="onField" maxlength="20" />
-      </view>
-    </view>
-    <view class="form-item">
-      <view class="form-item__label">最大载重（公斤）</view>
-      <view class="form-item__control">
-        <input class="pdv__input" type="digit" placeholder="如：50" placeholder-class="ph"
-               data-key="max_load" value="{{form.max_load}}" bindinput="onField" maxlength="8" />
-      </view>
-    </view>
-    <view class="form-item">
-      <view class="form-item__label">最大飞行距离（公里）</view>
-      <view class="form-item__control">
-        <input class="pdv__input" type="digit" placeholder="如：20" placeholder-class="ph"
-               data-key="max_range" value="{{form.max_range}}" bindinput="onField" maxlength="8" />
-      </view>
-    </view>
-    <view class="form-item">
-      <view class="form-item__label">备注</view>
-      <view class="form-item__control">
-        <input class="pdv__input" placeholder="数量 / 挂载 / 保险 / 作业场景…" placeholder-class="ph"
-               data-key="remark" value="{{form.remark}}" bindinput="onField" maxlength="60" />
-      </view>
-    </view>
-    <button class="btn btn--primary btn--block" bindtap="submit" disabled="{{submitting}}">
-      {{submitting ? '保存中…' : '保存设备'}}
-    </button>
-  </view>
 </view>

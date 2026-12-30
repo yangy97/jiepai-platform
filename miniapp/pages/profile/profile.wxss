@@ -1,89 +1,175 @@
 /* pages/profile —— 服务主页（图5） */
 .ph { color: #b6bbc6; }
 
-.pf__head {
-  display: flex;
-  align-items: center;
-  margin: 24rpx;
-  padding: 32rpx 28rpx;
-  background: linear-gradient(135deg, #fff3ec, #ffe8dd);
-  border-radius: 20rpx;
+.pf__header-wrap {
+  padding: 20rpx 16rpx 0;
+  background: #f5f6f8;
 }
 
+.pf__head {
+  position: relative;
+  display: block;
+  margin: 0;
+  min-height: 190rpx;
+  padding: 28rpx 20rpx;
+  background: linear-gradient(135deg, #5b8cff, #2f6fed);
+  border-radius: 28rpx;
+  border: 2rpx solid rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  box-shadow: 0 14rpx 32rpx rgba(47, 111, 237, 0.2);
+}
 .pf__avatar-btn {
   position: relative;
-  width: 128rpx;
-  height: 128rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 96rpx;
+  min-width: 0;
+  max-width: 96rpx;
+  height: 96rpx;
   padding: 0;
   margin: 0;
   border-radius: 50%;
   background: transparent;
   line-height: normal;
   flex-shrink: 0;
+  overflow: visible;
 }
 
 .pf__avatar-btn::after { border: none; }
 
 .pf__avatar-img {
-  width: 128rpx;
-  height: 128rpx;
+  width: 96rpx;
+  height: 96rpx;
   border-radius: 50%;
   border: 4rpx solid #fff;
+  box-shadow: 0 10rpx 24rpx rgba(29, 78, 216, 0.24);
 }
 
 .pf__avatar {
-  width: 128rpx;
-  height: 128rpx;
-  line-height: 128rpx;
+  width: 96rpx;
+  height: 96rpx;
+  line-height: 96rpx;
   text-align: center;
   font-size: 52rpx;
-  color: #fff;
-  background: linear-gradient(135deg, #ff8a5c, #ff5a2b);
+  color: #2f6fed;
+  background: #ffffff;
   border-radius: 50%;
   border: 4rpx solid #fff;
 }
 
 .pf__avatar-dot {
   position: absolute;
-  right: -4rpx;
-  bottom: -4rpx;
-  width: 44rpx;
-  height: 44rpx;
-  line-height: 44rpx;
+  right: -6rpx;
+  bottom: -6rpx;
+  width: 36rpx;
+  height: 36rpx;
+  line-height: 36rpx;
   text-align: center;
   font-size: 24rpx;
   color: #fff;
-  background: #ff6a3d;
+  background: #2f6fed;
   border: 3rpx solid #fff;
   border-radius: 50%;
 }
 
 .pf__avatar-dot.is-busy { background: #8a90a0; }
 
+.pf__person {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  padding-right: 120rpx;
+}
+
 .pf__id {
   flex: 1;
-  margin-left: 26rpx;
-  overflow: hidden;
+  min-width: 0;
+  margin-left: 18rpx;
+  overflow: visible;
+}
+
+.pf__name-row {
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
 }
 
 .pf__name-input {
-  height: 64rpx;
-  font-size: 36rpx;
+  width: 200rpx;
+  max-width: calc(100% - 40rpx);
+  flex: 0 0 auto;
+  min-width: 0;
+  height: 52rpx;
+  padding: 0;
+  font-size: 32rpx;
   font-weight: 700;
-  color: #222;
+  line-height: 52rpx;
+  color: #ffffff;
 }
 
-.pf__phone {
-  margin-top: 8rpx;
+.pf__name-edit {
+  color: rgba(255, 255, 255, 0.66);
   font-size: 24rpx;
-  color: #8a6a55;
+  flex-shrink: 0;
 }
 
-.pf__phone-link {
-  margin-left: 14rpx;
-  color: #ff6a3d;
-  font-weight: 600;
+.pf__meta {
+  display: flex;
+  align-items: center;
+  margin-top: 6rpx;
+  gap: 10rpx;
 }
+
+.pf__rn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36rpx;
+  padding: 0 12rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  font-size: 21rpx;
+  line-height: 1;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.pf__rn.is-ok { background: #ffffff; color: #0f9d58; }
+.pf__rn.is-pending { background: #fff3d6; color: #b76e00; }
+
+.pf__rn-link {
+  font-size: 22rpx;
+  color: rgba(255, 255, 255, 0.88);
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.pf__score-card {
+  position: absolute;
+  z-index: 1;
+  right: 24rpx;
+  top: 50%;
+  width: 108rpx;
+  margin-left: 0;
+  padding: 14rpx 8rpx;
+  transform: translateY(-50%);
+  border-radius: 16rpx;
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  box-shadow: inset 0 0 0 2rpx rgba(255, 255, 255, 0.12), 0 8rpx 18rpx rgba(29, 78, 216, 0.12);
+  text-align: center;
+  flex-shrink: 0;
+}
+.pf__score-line { display: flex; align-items: baseline; justify-content: center; }
+.pf__score-num { font-size: 42rpx; font-weight: 800; line-height: 1.05; }
+.pf__score-unit { margin-left: 4rpx; font-size: 20rpx; }
+.pf__score-label { display: block; margin-top: 6rpx; font-size: 18rpx; opacity: 0.82; white-space: nowrap; }
 
 /* 卡片通用 */
 .pf__card {
@@ -107,7 +193,7 @@
   padding: 8rpx 30rpx;
   font-size: 24rpx;
   color: #fff;
-  background: #ff6a3d;
+  background: #2f6fed;
   border-radius: 999rpx;
 }
 
@@ -141,14 +227,14 @@
   gap: 10rpx;
   padding: 10rpx 20rpx;
   font-size: 25rpx;
-  color: #ff5a2b;
-  background: #fff0e9;
+  color: #1d4ed8;
+  background: #eef4ff;
   border-radius: 999rpx;
 }
 
 .pf__tag-x {
   font-size: 21rpx;
-  color: #ff9a78;
+  color: #7ba7ff;
   padding-left: 4rpx;
 }
 
@@ -173,7 +259,7 @@
   line-height: 50rpx;
   text-align: center;
   font-size: 30rpx;
-  color: #ff6a3d;
+  color: #2f6fed;
 }
 
 /* 四宫格子档案 */
@@ -199,15 +285,12 @@
 .pf__asset-icon {
   width: 72rpx;
   height: 72rpx;
-  line-height: 72rpx;
-  text-align: center;
-  font-size: 36rpx;
   border-radius: 16rpx;
-  background: #f1f2f4;
+  padding: 6rpx;
 }
 
 .pf__asset-icon--device { background: #eef4ff; }
-.pf__asset-icon--pref { background: #fff0e9; }
+.pf__asset-icon--pref { background: #eef4ff; }
 .pf__asset-icon--region { background: #eafaf1; }
 .pf__asset-icon--cert { background: #fdf6e7; }
 
@@ -217,8 +300,8 @@
   line-height: 46rpx;
   text-align: center;
   font-size: 32rpx;
-  color: #ff6a3d;
-  border: 2rpx solid #ff6a3d;
+  color: #2f6fed;
+  border: 2rpx solid #2f6fed;
   border-radius: 50%;
 }
 
@@ -244,17 +327,17 @@
   justify-content: space-between;
   margin: 20rpx 24rpx 0;
   padding: 24rpx 26rpx;
-  background: linear-gradient(90deg, #fff3ec, #ffe8dd);
+  background: linear-gradient(90deg, #eef4ff, #d8e5ff);
   border-radius: 16rpx;
   font-size: 25rpx;
-  color: #8a4a2a;
+  color: #1d4ed8;
   line-height: 1.5;
 }
 
 .pf__join-btn {
   flex-shrink: 0;
   margin-left: 16rpx;
-  color: #ff6a3d;
+  color: #2f6fed;
   font-weight: 700;
 }
 
@@ -268,9 +351,9 @@
   align-items: center;
   gap: 12rpx;
   padding: 16rpx 26rpx;
-  background: linear-gradient(135deg, #ff8a5c, #ff5a2b);
+  background: linear-gradient(135deg, #5b8cff, #1d4ed8);
   border-radius: 999rpx;
-  box-shadow: 0 10rpx 28rpx rgba(255, 90, 43, 0.4);
+  box-shadow: 0 10rpx 28rpx rgba(29, 78, 216, 0.4);
 }
 
 .pf__float-score {
@@ -282,7 +365,7 @@
 .pf__float-btn {
   font-size: 25rpx;
   font-weight: 600;
-  color: #ffe8dd;
+  color: #d8e5ff;
   padding-left: 12rpx;
   border-left: 2rpx solid rgba(255, 255, 255, 0.4);
 }

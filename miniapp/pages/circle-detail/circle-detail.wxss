@@ -1,0 +1,100 @@
+/* pages/circle-detail —— 圈子详情 */
+.cd {
+  min-height: 100vh;
+  padding-bottom: 40rpx;
+  background: #f5f7fb;
+}
+.cd__media {
+  position: relative;
+  width: 100%;
+  height: 520rpx;
+  background: #1f2430;
+}
+.cd__video,
+.cd__swiper,
+.cd__image {
+  display: block;
+  width: 100%;
+  height: 520rpx;
+}
+.cd__image { background: #1f2430; }
+
+.cd__card {
+  position: relative;
+  z-index: 2;
+  margin: -36rpx 24rpx 0;
+  padding: 28rpx;
+  border-radius: 26rpx;
+  background: #ffffff;
+  box-shadow: 0 14rpx 34rpx rgba(31, 36, 48, 0.1);
+}
+.cd__author {
+  display: flex;
+  align-items: center;
+  padding-bottom: 24rpx;
+  border-bottom: 2rpx solid #f1f3f7;
+}
+.cd__avatar {
+  width: 72rpx;
+  height: 72rpx;
+  margin-right: 16rpx;
+  border-radius: 50%;
+  background: #eef4ff;
+  color: #2f6fed;
+  font-size: 30rpx;
+  font-weight: 800;
+  line-height: 72rpx;
+  text-align: center;
+  flex-shrink: 0;
+}
+.cd__author-copy { flex: 1; min-width: 0; }
+.cd__author-name { font-size: 29rpx; font-weight: 800; }
+.cd__time { margin-top: 4rpx; color: #8a90a0; font-size: 22rpx; }
+.cd__location {
+  max-width: 220rpx;
+  padding: 8rpx 16rpx;
+  border-radius: 999rpx;
+  background: #eef4ff;
+  color: #2f6fed;
+  font-size: 22rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.cd__rich { margin-top: 24rpx; }
+.cd__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 30rpx;
+  padding-top: 24rpx;
+  border-top: 2rpx solid #f1f3f7;
+}
+.cd__like {
+  min-width: 180rpx;
+  height: 72rpx;
+  margin: 0;
+  padding: 0 28rpx;
+  border-radius: 999rpx;
+  background: #eef4ff;
+  color: #2f6fed;
+  font-size: 26rpx;
+  font-weight: 700;
+  line-height: 72rpx;
+}
+.cd__like::after { border: none; }
+.cd__like.is-liked { background: #fff1f0; color: #e5484d; }
+.cd__tip { color: #b6bbc6; font-size: 21rpx; }
+
+.cd__error {
+  margin: 80rpx 24rpx;
+  padding: 70rpx 32rpx;
+  border-radius: 24rpx;
+  background: #ffffff;
+  text-align: center;
+}
+.cd__error-icon { font-size: 72rpx; }
+.cd__error-title { margin-top: 18rpx; font-size: 30rpx; font-weight: 800; }
+.cd__error-desc { margin: 10rpx 0 26rpx; color: #8a90a0; font-size: 24rpx; line-height: 1.6; }
+.cd__retry { margin: 0 auto; }

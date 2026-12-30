@@ -6,7 +6,7 @@
   gap: 20rpx;
   margin: 20rpx 24rpx 0;
   padding: 22rpx 26rpx;
-  background: linear-gradient(90deg, #fff3ec, #ffe8dd);
+  background: linear-gradient(90deg, #eef4ff, #d8e5ff);
   border-radius: 14rpx;
   font-size: 25rpx;
   color: #8a4a2a;
@@ -16,7 +16,7 @@
 .ppf__intro-count {
   flex-shrink: 0;
   font-weight: 700;
-  color: #ff6a3d;
+  color: #2f6fed;
 }
 
 .ppf__tip {
@@ -32,7 +32,7 @@
 }
 
 .ppf__tip-btn {
-  color: #ff6a3d;
+  color: #2f6fed;
   font-weight: 600;
 }
 
@@ -68,7 +68,7 @@
 
 .ppf__chip.is-on {
   color: #fff;
-  background: #ff6a3d;
+  background: #2f6fed;
   font-weight: 600;
 }
 

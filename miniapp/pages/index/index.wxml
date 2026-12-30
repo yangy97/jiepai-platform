@@ -1,37 +1,79 @@
 <!-- pages/index/index.wxml —— 首页（55飞手式发单/接单页内切换，docs/changes/011） -->
 <view class="page index">
 
-  <!-- 左上圆形切换钮（状态栏下方，点击后首页视图跟着变化） -->
-  <view class="mode-round {{mode === 'take' ? 'is-take' : ''}}" bindtap="switchMode">
-    <text class="mode-round__icon">{{mode === 'send' ? '🚀' : '📥'}}</text>
-    <text class="mode-round__text">{{mode === 'send' ? '发单' : '接单'}}</text>
-    <text class="mode-round__hint">点击切{{mode === 'send' ? '接' : '发'}}</text>
+  <!-- 自定义顶部导航：切换身份 + 搜索 + 微信胶囊预留位 -->
+  <view class="index__top">
+    <view class="index__nav" style="padding-top: {{statusBarHeight}}px;">
+      <view class="index__mode {{mode === 'take' ? 'is-take' : ''}}" bindtap="switchMode">
+        <text class="index__mode-icon">{{mode === 'send' ? '🚀' : '📥'}}</text>
+        <text class="index__mode-text">{{mode === 'send' ? '发单' : '接单'}}</text>
+      </view>
+      <view class="index__search">
+        <text class="index__search-icon">🔍</text>
+        <input class="index__search-input"
+               value="{{keyword}}"
+               placeholder="{{mode === 'send' ? '搜索服务需求' : '搜索待接订单'}}"
+               placeholder-class="ph"
+               confirm-type="search"
+               maxlength="50"
+               bindinput="onSearchInput"
+               bindconfirm="onSearch" />
+        <view class="index__search-clear" wx:if="{{keyword}}" catchtap="clearSearch">×</view>
+        <view class="index__search-btn" bindtap="onSearch">搜索</view>
+      </view>
+      <view class="index__capsule-space" style="width: {{capsuleWidth}}px;"></view>
+    </view>
   </view>
 
   <!-- ================= 发单视图 ================= -->
   <block wx:if="{{mode === 'send'}}">
 
-    <!-- 搜索框（占位） -->
-    <view class="index__search">
-      <text class="index__search-icon">🔍</text>
-      <input class="index__search-input" placeholder="搜索家电清洗 / 保洁 / 无人机…" placeholder-class="ph" disabled bindtap="noop" />
-      <view class="index__search-btn" bindtap="noop">搜索</view>
+    <!-- 顶部公告 banner -->
+    <view class="index__banner">
+      <view class="index__banner-copy">
+        <view class="index__banner-title">专业师傅上门 · 服务有保障</view>
+        <view class="index__banner-desc">明码标价 · 平台担保 · 售后无忧</view>
+        <view class="index__banner-notice">📢 {{notice}}</view>
+      </view>
+      <view class="index__banner-art">
+        <view class="index__banner-ring"></view>
+        <text class="index__banner-drone">🚁</text>
+        <text class="index__banner-spark index__banner-spark--1">✦</text>
+        <text class="index__banner-spark index__banner-spark--2">✦</text>
+      </view>
     </view>
 
-    <!-- 渐变 banner -->
-    <view class="index__banner">
-      <view class="index__banner-title">专业师傅上门 · 快速接单</view>
-      <view class="index__banner-desc">明码标价 · 平台担保 · 售后无忧</view>
-      <view class="index__banner-notice">📢 {{notice}}</view>
-      <view class="index__banner-deco index__banner-deco--1">🧹</view>
-      <view class="index__banner-deco index__banner-deco--2">🔧</view>
+    <!-- 顶部快捷入口 -->
+    <view class="index__quick">
+      <view class="index__quick-item index__quick-item--guide" bindtap="goRules">
+        <view class="index__quick-icon">🎓</view>
+        <view class="index__quick-copy">
+          <view class="index__quick-title">新手课堂</view>
+          <view class="index__quick-desc">了解平台玩法，轻松发单</view>
+        </view>
+        <text class="index__quick-arrow">›</text>
+      </view>
+      <view class="index__quick-item index__quick-item--message" bindtap="goMessage">
+        <view class="index__quick-icon">🔔</view>
+        <view class="index__quick-copy">
+          <view class="index__quick-title">消息中心</view>
+          <view class="index__quick-desc">订单进展及时掌握</view>
+        </view>
+        <text class="index__quick-arrow">›</text>
+      </view>
+    </view>
+
+    <!-- 搜索结果标题 -->
+    <view class="index__result-head" wx:if="{{mode === 'send' && searchApplied}}">
+      <text class="index__result-title">“{{keyword}}”的搜索结果</text>
+      <text class="index__result-count">{{searchCategories.length}} 个服务</text>
     </view>
 
     <!-- 加载中 -->
     <view class="loading" wx:if="{{loading}}"><view class="loading__spin"></view>加载中…</view>
 
     <!-- 服务类目（大类分组：家政服务 / 无人机作业，docs/changes/012） -->
-    <view class="index__section" wx:else>
+    <view class="index__section" wx:elif="{{!searchApplied}}">
       <view class="index__section-head">
         <text class="index__section-title">服务类目</text>
         <view class="index__group-tabs">
@@ -54,6 +96,23 @@
       </view>
     </view>
 
+    <!-- 服务类目搜索结果 -->
+    <block wx:else>
+      <view class="index__grid index__grid--result" wx:if="{{searchCategories.length}}">
+        <view class="index__grid-item" wx:for="{{searchCategories}}" wx:key="id" data-id="{{item.id}}" bindtap="goCategory">
+          <view class="index__grid-icon">{{item.icon}}</view>
+          <view class="index__grid-name">{{item.name}}</view>
+          <view class="index__grid-price">¥{{item.min_price_text}} {{item.unit}}</view>
+        </view>
+      </view>
+      <view class="empty index__search-empty" wx:else>
+        <text class="empty__icon">🔎</text>
+        <text class="empty__text">没有找到相关服务</text>
+        <text class="index__search-empty-tip">换个关键词，或发布自定义需求</text>
+        <button class="btn btn--plain btn--sm empty__btn" bindtap="goCustom">发布自定义需求</button>
+      </view>
+    </block>
+
     <!-- 发布需求 -->
     <view class="index__cta">
       <button class="btn btn--primary btn--block index__cta-btn" bindtap="goCreate">🚀 发布需求 · 5 分钟匹配师傅</button>
@@ -68,20 +127,20 @@
     <subscribe-guide wx:if="{{notifyCard}}" mode="card" bind:done="onGuideDone" />
 
     <view class="hall__head">
-      <text class="hall__title">📢 待接订单</text>
-      <text class="hall__total">共 {{total}} 单</text>
+      <text class="hall__title">{{searchApplied ? '🔎 搜索结果' : '📢 待接订单'}}</text>
+      <text class="hall__total">{{searchApplied ? '匹配 ' + filteredList.length + ' 单' : '共 ' + total + ' 单'}}</text>
     </view>
 
-    <view class="loading" wx:if="{{hallLoading && list.length === 0}}"><view class="loading__spin"></view>加载中…</view>
+    <view class="loading" wx:if="{{hallLoading && filteredList.length === 0}}"><view class="loading__spin"></view>加载中…</view>
 
-    <view class="empty" wx:elif="{{list.length === 0}}">
-      <text class="empty__icon">🌱</text>
-      <text class="empty__text">暂时没有可抢的订单</text>
-      <button class="btn btn--ghost btn--sm empty__btn" bindtap="reload">刷新看看</button>
+    <view class="empty" wx:elif="{{filteredList.length === 0}}">
+      <text class="empty__icon">{{searchApplied ? '🔎' : '🌱'}}</text>
+      <text class="empty__text">{{searchApplied ? '没有找到相关订单' : '暂时没有可抢的订单'}}</text>
+      <button class="btn btn--ghost btn--sm empty__btn" bindtap="onEmptyAction">{{searchApplied ? '查看全部订单' : '刷新看看'}}</button>
     </view>
 
     <block wx:else>
-      <view class="hall__card" wx:for="{{list}}" wx:key="id">
+      <view class="hall__card" wx:for="{{filteredList}}" wx:key="id">
         <view class="hall__top" data-id="{{item.id}}" bindtap="goDetail">
           <text class="hall__cat">{{item.category_icon}} {{item.category_name}}</text>
           <text class="hall__status {{item._statusCls}}">{{item._statusText}}</text>
@@ -100,7 +159,7 @@
         </view>
       </view>
 
-      <view class="no-more" wx:if="{{hasMore}}">上拉加载更多</view>
+      <view class="no-more" wx:if="{{!searchApplied && hasMore}}">上拉加载更多</view>
       <view class="no-more" wx:else>没有更多了</view>
     </block>
 

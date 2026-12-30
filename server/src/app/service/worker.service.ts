@@ -182,10 +182,11 @@ export async function updateRegion(userId: number, body: Record<string, any>) {
   const worker = await Worker.findOne({ where: { user_id: userId }, attributes: ['id', 'region'] });
   if (!worker) throw badRequest('请先提交入驻申请再设置服务范围');
   const regions = Array.isArray(body.regions)
-    ? body.regions.map((r: any) => String(r).trim()).filter(Boolean).slice(0, 20)
+    ? [...new Set(body.regions.map((r: any) => String(r).trim()).filter(Boolean))]
     : [];
+  if (regions.length > 5) throw badRequest('作业地区最多选择 5 个');
   const region = regions.join('、');
-  if (region.length > 100) throw badRequest('服务范围最多 20 个地区');
+  if (region.length > 100) throw badRequest('作业地区最多选择 5 个');
   await Worker.update({ region } as Record<string, any>, { where: { id: worker.id } });
   return { region };
 }

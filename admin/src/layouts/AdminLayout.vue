@@ -34,7 +34,7 @@
           </ElBreadcrumb>
         </div>
         <div style="display: flex; align-items: center; gap: 12px">
-          <ElTag type="primary">运营后台</ElTag>
+          <ElTag type="primary">{{ userStore.user?.role === 'super_admin' ? '超级管理员' : '普通管理员' }}</ElTag>
           <!-- 阶段二：站内消息铃铛（未读角标 + 最近 10 条 + 全部已读） -->
           <!-- after-enter：弹层展开时刷新，保证「操作后」再打开铃铛能看到最新消息 -->
           <ElPopover placement="bottom-end" :width="340" trigger="click" @after-enter="loadNotifications">
@@ -133,10 +133,12 @@ import {
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter, type RouteLocationNormalized, type RouteRecordRaw } from 'vue-router'
 import { fetchNotifications, readNotifications } from '@/api/modules/notification'
+import { fetchMe } from '@/api/modules/auth'
 import type { Notification } from '@/api/types'
 import SubMenu from '@/components/SubMenu.vue'
 import { useUserStore } from '@/stores/user'
 import { formatTime } from '@/utils/format'
+import { userAdminPages, type AdminPageKey } from '@/constants/permissions'
 
 const router = useRouter()
 const route = useRoute()
@@ -170,12 +172,31 @@ async function markAllRead() {
   }
 }
 
-onMounted(loadNotifications)
+onMounted(() => {
+  loadNotifications()
+  syncCurrentUser()
+})
+
+/** 同步最新角色与页面权限，超级管理员调整后普通管理员刷新即可生效 */
+async function syncCurrentUser() {
+  try {
+    const data = await fetchMe()
+    if (data && data.user) userStore.syncUser(data.user)
+  } catch {
+    // 权限同步失败不影响当前页面，后端接口仍会强制校验
+  }
+}
 
 // 菜单只渲染 meta.isMenu 的路由（取根布局路由的 children）
 const menuRoutes = computed<RouteRecordRaw[]>(() => {
   const root = router.options.routes.find((r) => r.path === '/')
-  return (root?.children ?? []).filter((r) => r.meta?.isMenu)
+  const role = userStore.user?.role
+  const pages = userAdminPages(userStore.user)
+  return (root?.children ?? []).filter((r) => {
+    if (!r.meta?.isMenu) return false
+    if (r.meta.roles && (!role || !r.meta.roles.includes(role as 'super_admin' | 'admin'))) return false
+    return role === 'super_admin' || pages.includes(String(r.name) as AdminPageKey)
+  })
 })
 
 // 当前高亮菜单项

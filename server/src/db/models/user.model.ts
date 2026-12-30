@@ -22,6 +22,8 @@ export interface UserAttributes {
   bio: string;
   tags: string;
   role: UserRole;
+  /** 普通管理员可见页面，逗号分隔；超级管理员忽略 */
+  admin_pages: string;
   /** 1 正常 0 停用 */
   status: number;
   openid: string;
@@ -37,7 +39,7 @@ export interface UserAttributes {
 
 export type UserCreationAttributes = Optional<
   UserAttributes,
-  'id' | 'status' | 'name' | 'avatar' | 'real_name' | 'id_card' | 'real_name_status' | 'real_name_reason' | 'bio' | 'tags' | 'openid' | 'rating' | 'restricted' | 'restricted_reason' | 'restricted_until' | 'created_at' | 'updated_at'
+  'id' | 'status' | 'name' | 'avatar' | 'real_name' | 'id_card' | 'real_name_status' | 'real_name_reason' | 'bio' | 'tags' | 'role' | 'admin_pages' | 'openid' | 'rating' | 'restricted' | 'restricted_reason' | 'restricted_until' | 'created_at' | 'updated_at'
 >;
 
 export class User extends Model<UserAttributes, UserCreationAttributes> implements UserAttributes {
@@ -53,6 +55,7 @@ export class User extends Model<UserAttributes, UserCreationAttributes> implemen
   declare bio: string;
   declare tags: string;
   declare role: UserRole;
+  declare admin_pages: string;
   declare status: number;
   declare openid: string;
   declare rating: string | number;
@@ -78,7 +81,8 @@ export function initUserModel(sequelize: Sequelize): void {
       real_name_reason: { type: DataTypes.STRING(255), allowNull: false, defaultValue: '' },
       bio: { type: DataTypes.STRING(300), allowNull: false, defaultValue: '' },
       tags: { type: DataTypes.STRING(200), allowNull: false, defaultValue: '' },
-      role: { type: DataTypes.ENUM('admin', 'customer', 'worker'), allowNull: false, defaultValue: 'customer' },
+      role: { type: DataTypes.ENUM('super_admin', 'admin', 'customer', 'worker'), allowNull: false, defaultValue: 'customer' },
+      admin_pages: { type: DataTypes.STRING(255), allowNull: false, defaultValue: 'dashboard,orders,workers,customers,posts' },
       status: { type: DataTypes.TINYINT, allowNull: false, defaultValue: 1 },
       openid: { type: DataTypes.STRING(64), allowNull: false, defaultValue: '' },
       rating: { type: DataTypes.DECIMAL(2, 1), allowNull: false, defaultValue: 5.0 },

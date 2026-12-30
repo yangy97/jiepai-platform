@@ -1,7 +1,7 @@
 /**
  * pages/order-list/order-list.js
  * 职责：订单列表（tabBar）。
- *  - 状态筛选横滑 tab（全部不传 status）
+ *  - 状态筛选竖版 tab（全部不传 status）
  *  - 分页加载（onReachBottom / onPullDownRefresh）
  *  - 数据源按当前登录角色：GET /api/orders/mine?role=customer|worker
  *  - 未登录显示空态 + 去登录
@@ -15,6 +15,7 @@ Page({
   data: {
     tabs: STATUS_TABS,
     activeTab: '',
+    activeTabName: '全部订单',
     role: '',
     logged: false,
     loading: true,
@@ -53,7 +54,8 @@ Page({
   switchTab(e) {
     const v = e.currentTarget.dataset.value;
     if (v === this.data.activeTab) return;
-    this.setData({ activeTab: v });
+    const current = this.data.tabs.find((item) => item.value === v);
+    this.setData({ activeTab: v, activeTabName: current ? current.text + '订单' : '全部订单' });
     this.reload();
   },
 

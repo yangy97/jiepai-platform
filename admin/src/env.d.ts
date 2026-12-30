@@ -15,6 +15,8 @@ declare module 'vue-router' {
     hidden?: boolean
     /** 无需登录即可访问 */
     public?: boolean
+    /** 可访问该路由的运营角色；未配置则所有运营可访问 */
+    roles?: Array<'super_admin' | 'admin'>
   }
 }
 
